@@ -85,40 +85,59 @@
 
     async function loadData() {
       const statusEl = document.getElementById('statusText');
-      try {
-        const response = await fetch(CSV_URL);
-        if (!response.ok) throw new Error("Error");
-        const csvText = await response.text();
-        Papa.parse(csvText, {
-          header: true,
-          skipEmptyLines: true,
-          complete: function(results) {
-            allProducts = results.data.map(row => {
-              const keys = Object.keys(row);
-              const getVal = (names) => {
-                const found = keys.find(k => names.includes(k.trim().toLowerCase()));
-                return found ? (row[found] || '').toString().trim() : '';
-              };
-              const codigo = getVal(['código', 'codigo', 'cod']);
-              const nombre = getVal(['nombre', 'descripcion', 'descripción', 'articulo']);
-              const rubro = getVal(['rubro', 'categoria']);
-              const subrubro = getVal(['subrubro', 'subcategoria']);
-              const precioRaw = getVal(['precio', 'importe']) || '0';
-              const imagen = getVal(['imagen', 'foto', 'url']);
-              let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.'));
-              if (isNaN(precioNum)) precioNum = 0;
-              return { codigo, nombre, rubro, subrubro, precioRaw, precioNum, imagen };
-            }).filter(item => item.codigo !== '' || item.nombre !== '');
-            statusEl.textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
-            populateRubros();
-            applyFilters();
-          }
-        });
-      } catch (err) {
-        statusEl.textContent = "Error al cargar la planilla.";
-      }
-    }
+      const urlsToTry = [
+        CSV_URL,
+        "https://allorigins.win" + encodeURIComponent(CSV_URL),
+        "https://corsproxy.io?" + encodeURIComponent(CSV_URL)
+      ];
 
+      let csvText = null;
+      for (let url of urlsToTry) {
+        try {
+          const response = await fetch(url);
+          if (response.ok) {
+            const text = await response.text();
+            if (text && text.includes(',')) {
+              csvText = text;
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!csvText) {
+        statusEl.textContent = "No se pudo conectar. Verificá que la hoja esté publicada en la web.";
+        return;
+      }
+
+      Papa.parse(csvText, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          allProducts = results.data.map(row => {
+            const keys = Object.keys(row);
+            const getVal = (names) => {
+              const found = keys.find(k => names.includes(k.trim().toLowerCase()));
+              return found ? (row[found] || '').toString().trim() : '';
+            };
+            const codigo = getVal(['código', 'codigo', 'cod']);
+            const nombre = getVal(['nombre', 'descripcion', 'descripción', 'articulo']);
+            const rubro = getVal(['rubro', 'categoria']);
+            const subrubro = getVal(['subrubro', 'subcategoria']);
+            const precioRaw = getVal(['precio', 'importe']) || '0';
+            const imagen = getVal(['imagen', 'foto', 'url']);
+            let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.'));
+            if (isNaN(precioNum)) precioNum = 0;
+            return { codigo, nombre, rubro, subrubro, precioRaw, precioNum, imagen };
+          }).filter(item => item.codigo !== '' || item.nombre !== '');
+
+          statusEl.textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
+          populateRubros();
+          applyFilters();
+        }
+      });
+    }
+    
     function populateRubros() {
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
       const select = document.getElementById('rubroSelect');
