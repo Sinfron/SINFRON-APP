@@ -91,6 +91,7 @@
       <div class="detail-name" id="detailName">Seleccioná un artículo de la lista</div>
       <div class="detail-meta" id="detailMeta"></div>
       <div class="detail-price" id="detailPrice"></div>
+      <div id="detailSellPrice" style="font-size: 1.15rem; font-weight: bold; color: #38bdf8; margin-bottom: 10px;"></div>
       <div class="apps-box" id="appsBox">
         <div class="apps-title">APLICACIONES COMPATIBLES:</div>
         <div id="appsList"></div>
@@ -104,7 +105,7 @@
         <div class="calc-group"><span>Precio Lista:</span><div class="calc-val" id="calcLista">$ 0,00</div></div>
         <div class="calc-group"><span>Dto %:</span><input type="number" id="dtoInput" class="calc-input" value="50" min="0" max="100" step="0.5"></div>
         <div class="calc-group"><span>Costo Neto:</span><div class="calc-val cost" id="calcNeto">$ 0,00</div></div>
-        <div class="calc-group"><span>Margen %:</span><input type="number" id="margenInput" class="calc-input" value="30" min="0" max="500" step="1"></div>
+        <div class="calc-group"><span>Margen %:</span><input type="number" id="margenInput" class="calc-input" value="0" min="0" max="500" step="1"></div>
         <div class="calc-group"><span>Precio Venta:</span><div class="calc-val sell" id="calcVenta">$ 0,00</div></div>
       </div>
     </div>
@@ -131,8 +132,12 @@
       const listaEl = document.getElementById('calcLista');
       const netoEl = document.getElementById('calcNeto');
       const ventaEl = document.getElementById('calcVenta');
+      const detailListaEl = document.getElementById('detailPrice');
+      const detailVentaEl = document.getElementById('detailSellPrice');
+
       if (!selectedProduct) {
         listaEl.textContent = '$ 0,00'; netoEl.textContent = '$ 0,00'; ventaEl.textContent = '$ 0,00';
+        detailListaEl.textContent = ''; detailVentaEl.textContent = '';
         return;
       }
       const precioLista = getEffectivePrice(selectedProduct.precioNum);
@@ -144,7 +149,9 @@
       listaEl.textContent = formatMoney(precioLista);
       netoEl.textContent = formatMoney(costoNeto);
       ventaEl.textContent = formatMoney(precioVenta);
-      document.getElementById('detailPrice').textContent = formatMoney(precioLista);
+
+      detailListaEl.innerHTML = '<span style="font-size:0.85rem; color:#94a3b8; font-weight:normal;">Lista: </span>' + formatMoney(precioLista);
+      detailVentaEl.innerHTML = '<span style="font-size:0.85rem; color:#94a3b8; font-weight:normal;">Venta: </span>' + formatMoney(precioVenta);
     }
 
     function loadData() {
