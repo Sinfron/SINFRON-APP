@@ -204,29 +204,101 @@
       });
     }
 
+    let currentGallery = [];
+    let currentImgIndex = 0;
+
     function showPreview(item, precioFormateado) {
       document.getElementById('detailCode').textContent = item.codigo;
       document.getElementById('detailName').textContent = item.nombre;
       document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
       document.getElementById('detailPrice').textContent = "$ " + precioFormateado;
       
-      const imageBox = document.getElementById('imageBox');
-      let imgSrc = "";
+      currentGallery = [];
+      currentImgIndex = 0;
 
       if (item.imagen) {
-        // Si pusiste algo en la columna IMAGEN, toma la primera foto y le agrega "fotos/" si no es URL completa
-        const primeraFoto = item.imagen.split(',')[0].trim();
-        imgSrc = primeraFoto.startsWith('http') ? primeraFoto : 'fotos/' + primeraFoto;
+        currentGallery = item.imagen.split(',').map(name => {
+          const clean = name.trim();
+          return clean.startsWith('http') ? clean : 'fotos/' + clean;
+        }).filter(Boolean);
       } else if (item.codigo) {
-        // Si la celda IMAGEN está vacía, busca automáticamente fotos/CODIGO.jpg
-        imgSrc = 'fotos/' + item.codigo + '.jpg';
+        // Carga la principal y prepara hasta 4 fotos extra (_2, _3, _4) si existen en la carpeta
+        currentGallery = [
+          'fotos/' + item.codigo + '.jpg',
+          'fotos/' + item.codigo + '_2.jpg',
+          'fotos/' + item.codigo + '_3.jpg',
+          'fotos/' + item.codigo + '_4.jpg'
+        ];
       }
 
-      if (imgSrc) {
-        imageBox.innerHTML = '<img src="' + imgSrc + '" onerror="this.parentElement.innerHTML=\'<span>IMAGEN NO DISPONIBLE</span>\'">';
-      } else {
+      renderGalleryImage(true);
+    }
+
+    function renderGalleryImage(isFirstLoad) {
+      const imageBox = document.getElementById('imageBox');
+      if (currentGallery.length === 0) {
         imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
+        return;
       }
+
+      const src = currentGallery[currentImgIndex];
+      const img = document.createElement('img');
+      img.src = src;
+
+      img.onload = function() {
+        imageBox.innerHTML = '';
+        imageBox.style.position = 'relative';
+        imageBox.appendChild(img);
+
+        // Si estamos en la foto 1, probamos silenciosamente si existe _2 para saber si mostramos flechas
+        if (isFirstLoad && currentGallery.length > 1) {
+          const testImg = new Image();
+          testImg.src = currentGallery[1];
+          testImg.onload = () => addGalleryControls(imageBox);
+          testImg.onerror = () => { currentGallery = [currentGallery[0]]; };
+        } else if (currentGallery.length > 1) {
+          addGalleryControls(imageBox);
+        }
+      };
+
+      img.onerror = function() {
+        if (currentImgIndex === 0) {
+          imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
+        } else {
+          // Si llegó al final de las fotos existentes, vuelve a la primera
+          currentGallery = currentGallery.slice(0, currentImgIndex);
+          currentImgIndex = 0;
+          renderGalleryImage(false);
+        }
+      };
+    }
+
+    function addGalleryControls(container) {
+      const btnStyle = 'position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.6); color:#fff; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; font-weight:bold; font-size:16px; padding:0;';
+      
+      const prevBtn = document.createElement('button');
+      prevBtn.innerHTML = '&#9664;';
+      prevBtn.style.cssText = btnStyle + 'left:8px;';
+      prevBtn.onclick = (e) => {
+        e.stopPropagation();
+        currentImgIndex = (currentImgIndex - 1 + currentGallery.length) % currentGallery.length;
+        renderGalleryImage(false);
+      };
+
+      const nextBtn = document.createElement('button');
+      nextBtn.innerHTML = '&#9654;';
+      nextBtn.style.cssText = btnStyle + 'right:8px;';
+      nextBtn.onclick = (e) => {
+        e.stopPropagation();
+        currentImgIndex = (currentImgIndex + 1) % currentGallery.length;
+        renderGalleryImage(false);
+      };
+
+      const counter = document.createElement('span');
+      counter.textContent = (currentImgIndex + 1) + ' / ' + currentGallery.length;
+      counter.style.cssText = 'position:absolute; bottom:6px; right:8px; background:rgba(0,0,0,0.6); color:#fff; font-size:11px; padding:2px 6px; border-radius:4px;';
+
+      container.append(prevBtn, nextBtn, counter);
     }
 
     function resetFilters() {
