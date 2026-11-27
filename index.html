@@ -77,16 +77,17 @@
     <span>Mostrando máximo 150 resultados por búsqueda para máxima velocidad</span>
     <span id="countText">0 artículos encontrados</span>
   </footer>
-  <script>
-    
-   const DOC_ID = "1EzRuvpNoRhiumVqVRZQp1W7v9nK74h5_B-2Y1giQq_M";
+  
+ <script>
+    // PEGÁ ACÁ EL ID DE LA BARRA DE DIRECCIONES DE TU PLANILLA (ENTRE /d/ Y /edit)
+    const DOC_ID = "1EzRuvpNoRhiumVqVRZQp1W7v9nK74h5_B-2Y1giQq_M";
 
     let allProducts = [];
     const MAX_ROWS = 150;
 
     function loadData() {
       const script = document.createElement('script');
-      script.src = "https://google.com" + DOC_ID + "/gviz/tq?tqx=responseHandler:handleGoogleData";
+     script.src = "https://docs.google." + "com/spreadsheets/d/" + DOC_ID + "/gviz/tq?tqx=responseHandler:handleGoogleData";
       script.onerror = function() {
         document.getElementById('statusText').textContent = "Error: Verificá que la planilla esté compartida como 'Cualquier persona con el enlace'.";
       };
@@ -103,13 +104,9 @@
         const idxPre = cols.findIndex(h => ['precio', 'importe'].includes(h));
         const idxImg = cols.findIndex(h => ['imagen', 'foto', 'url'].includes(h));
 
-        // Si Google tomó la primera fila como datos en vez de encabezados
-        let startRow = 0;
-        if (idxCod === -1 && json.table.rows.length > 0) {
-          startRow = 1;
-        }
-
+        let startRow = (idxCod === -1 && json.table.rows.length > 0) ? 1 : 0;
         allProducts = [];
+
         for (let i = startRow; i < json.table.rows.length; i++) {
           const c = json.table.rows[i].c;
           if (!c) continue;
@@ -133,7 +130,6 @@
               precioNum = parseFloat(fmt(idxPre >= 0 ? idxPre : 4).replace(/\./g, '').replace(',', '.')) || 0;
             }
           }
-
           allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen });
         }
 
@@ -144,46 +140,6 @@
         document.getElementById('statusText').textContent = "Error procesando datos: " + err.message;
       }
     };
-    
-    async function loadData() {
-      const statusEl = document.getElementById('statusText');
-      try {
-        const response = await fetch(CSV_URL);
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const csvText = await response.text();
-        const rows = parseCSV(csvText);
-        if (rows.length < 2) throw new Error("Planilla vacía");
-
-        const headers = rows.map(h => h.trim().toLowerCase());
-        const idxCod = headers.findIndex(h => ['código', 'codigo', 'cod'].includes(h));
-        const idxNom = headers.findIndex(h => ['nombre', 'descripcion', 'descripción'].includes(h));
-        const idxRub = headers.findIndex(h => ['rubro', 'categoria'].includes(h));
-        const idxSub = headers.findIndex(h => ['subrubro', 'subcategoria'].includes(h));
-        const idxPre = headers.findIndex(h => ['precio', 'importe'].includes(h));
-        const idxImg = headers.findIndex(h => ['imagen', 'foto', 'url'].includes(h));
-
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          if (!r || r.length < 2) continue;
-          const codigo = (r[idxCod] || '').trim();
-          const nombre = (r[idxNom] || '').trim();
-          if (!codigo && !nombre) continue;
-          const rubro = (r[idxRub] || '').trim();
-          const subrubro = (r[idxSub] || '').trim();
-          const precioRaw = (r[idxPre] || '0').trim();
-          const imagen = idxImg >= 0 ? (r[idxImg] || '').trim() : '';
-          let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.'));
-          if (isNaN(precioNum)) precioNum = 0;
-          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen });
-        }
-
-        statusEl.textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
-        populateRubros();
-        applyFilters();
-      } catch (err) {
-        statusEl.textContent = "Error: " + err.message;
-      }
-    }
 
     function populateRubros() {
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
