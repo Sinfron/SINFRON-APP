@@ -7,44 +7,54 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background-color: #1a1e24; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
-    header { background-color: #111418; padding: 12px 20px; border-bottom: 2px solid #eab308; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; }
-    .brand { font-size: 1.4rem; font-weight: 800; color: #eab308; letter-spacing: 1px; }
+    header { background-color: #111418; padding: 10px 20px; border-bottom: 2px solid #eab308; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; }
+    .brand { font-size: 1.35rem; font-weight: 800; color: #eab308; letter-spacing: 1px; }
     .stats { font-size: 0.85rem; color: #94a3b8; }
     .filters { background-color: #222730; padding: 10px 20px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #334155; }
     .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, input[type="text"], input[type="number"] { background-color: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 7px 10px; border-radius: 4px; font-size: 0.9rem; }
-    select { min-width: 180px; }
+    select, input[type="text"], input[type="number"] { background-color: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 4px; font-size: 0.9rem; }
+    select { min-width: 175px; }
     input[type="text"] { flex: 1; min-width: 240px; }
-    input[type="number"] { width: 110px; }
+    input[type="number"] { width: 105px; }
     .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; cursor: pointer; user-select: none; color: #cbd5e1; }
-    button { background-color: #eab308; color: #000; font-weight: bold; border: none; padding: 7px 15px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+    button { background-color: #eab308; color: #000; font-weight: bold; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
     button:hover { background-color: #ca8a04; }
     .main-container { display: flex; flex: 1; overflow: hidden; }
     .table-wrapper { flex: 1; overflow-y: auto; background-color: #f8fafc; color: #0f172a; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     thead { position: sticky; top: 0; background-color: #cbd5e1; z-index: 10; }
-    th { text-align: left; padding: 10px 12px; border-bottom: 2px solid #94a3b8; font-weight: 700; color: #1e293b; }
+    th { text-align: left; padding: 9px 12px; border-bottom: 2px solid #94a3b8; font-weight: 700; color: #1e293b; }
     th.right, td.right { text-align: right; }
-    td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 7px 12px; border-bottom: 1px solid #e2e8f0; }
     tbody tr { cursor: pointer; }
     tbody tr:nth-child(even) { background-color: #f1f5f9; }
     tbody tr:hover { background-color: #fef08a; }
     tbody tr.selected { background-color: #fde047; font-weight: 600; }
     .code-cell { font-family: monospace; font-weight: bold; color: #0369a1; white-space: nowrap; }
     .price-cell { font-weight: bold; white-space: nowrap; }
-    .preview-panel { width: 340px; background-color: #111418; border-left: 1px solid #334155; padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
-    .image-box { width: 100%; height: 220px; background-color: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; color: #64748b; padding: 8px; flex-shrink: 0; }
+    .preview-panel { width: 340px; background-color: #111418; border-left: 1px solid #334155; padding: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
+    .image-box { width: 100%; height: 210px; background-color: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; color: #64748b; padding: 8px; flex-shrink: 0; }
     .image-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .detail-code { color: #eab308; font-family: monospace; font-size: 1.1rem; font-weight: bold; margin-bottom: 4px; }
-    .detail-name { font-size: 0.95rem; margin-bottom: 8px; line-height: 1.35; }
-    .detail-meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px; }
-    .detail-price { font-size: 1.5rem; font-weight: bold; color: #4ade80; margin-bottom: 12px; }
+    .detail-name { font-size: 0.95rem; margin-bottom: 6px; line-height: 1.35; }
+    .detail-meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; }
+    .detail-price { font-size: 1.45rem; font-weight: bold; color: #4ade80; margin-bottom: 10px; }
     .apps-box { width: 100%; text-align: left; background-color: #1e293b; border-radius: 6px; padding: 10px; font-size: 0.82rem; display: none; }
     .apps-title { color: #eab308; font-weight: bold; margin-bottom: 6px; font-size: 0.85rem; }
     .app-item { padding: 4px 0; border-bottom: 1px solid #334155; color: #e2e8f0; }
     .app-item:last-child { border-bottom: none; }
     .app-spec { color: #94a3b8; font-style: italic; display: block; font-size: 0.78rem; }
-    footer { background-color: #111418; padding: 8px 20px; font-size: 0.8rem; color: #94a3b8; border-top: 1px solid #334155; display: flex; justify-content: space-between; }
+    .calc-bar { background-color: #0b0e11; border-top: 2px solid #334155; padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .calc-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .eye-btn { background-color: #334155; color: #fff; border: 1px solid #475569; padding: 6px 10px; border-radius: 4px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .eye-btn:hover { background-color: #475569; }
+    .calc-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .calc-group { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: #cbd5e1; }
+    .calc-val { background-color: #1e293b; border: 1px solid #475569; padding: 4px 10px; border-radius: 4px; font-family: monospace; font-size: 1rem; font-weight: bold; color: #fff; min-width: 115px; text-align: right; }
+    .calc-val.cost { color: #38bdf8; }
+    .calc-val.sell { color: #4ade80; font-size: 1.1rem; border-color: #22c55e; }
+    .calc-input { width: 68px !important; text-align: right; font-weight: bold; padding: 4px 6px !important; }
+    .calc-right { font-size: 0.8rem; color: #94a3b8; text-align: right; }
   </style>
 </head>
 <body>
@@ -63,6 +73,7 @@
       <select id="modeloSelect"><option value="">Todos los Modelos</option></select>
       <input type="number" id="anioInput" placeholder="Año (ej: 2015)" min="1950" max="2035">
       <label class="checkbox-label"><input type="checkbox" id="includeUniversal"> Incluir universales</label>
+      <label class="checkbox-label"><input type="checkbox" id="includeIva"> Incluir IVA (+21%)</label>
       <label class="checkbox-label"><input type="checkbox" id="hideZeroPrice"> Ocultar $ 0,00</label>
       <button onclick="resetFilters()">Limpiar</button>
     </div>
@@ -86,21 +97,60 @@
       </div>
     </div>
   </div>
-  <footer>
-    <span>Mostrando máximo 150 resultados por búsqueda</span>
-    <span id="countText">0 artículos encontrados</span>
-  </footer>
+  <div class="calc-bar">
+    <div class="calc-left">
+      <button class="eye-btn" id="toggleCalcBtn" title="Mostrar / Ocultar panel de costos">👁️</button>
+      <div class="calc-fields" id="calcFields">
+        <div class="calc-group"><span>Precio Lista:</span><div class="calc-val" id="calcLista">$ 0,00</div></div>
+        <div class="calc-group"><span>Dto %:</span><input type="number" id="dtoInput" class="calc-input" value="50" min="0" max="100" step="0.5"></div>
+        <div class="calc-group"><span>Costo Neto:</span><div class="calc-val cost" id="calcNeto">$ 0,00</div></div>
+        <div class="calc-group"><span>Margen %:</span><input type="number" id="margenInput" class="calc-input" value="30" min="0" max="500" step="1"></div>
+        <div class="calc-group"><span>Precio Venta:</span><div class="calc-val sell" id="calcVenta">$ 0,00</div></div>
+      </div>
+    </div>
+    <div class="calc-right">
+      <div id="ivaNote">Los precios no incluyen IVA</div>
+      <div id="countText">0 artículos encontrados</div>
+    </div>
+  </div>
   <script>
     const DOC_ID = "1EzRuvpNoRhiumVqVRZQp1W7v9nK74h5_B-2Y1giQq_M";
     let allProducts = [];
+    let selectedProduct = null;
     const MAX_ROWS = 150;
+
+    function formatMoney(num) {
+      return '$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getEffectivePrice(basePrice) {
+      return document.getElementById('includeIva').checked ? basePrice * 1.21 : basePrice;
+    }
+
+    function updateCalculator() {
+      const listaEl = document.getElementById('calcLista');
+      const netoEl = document.getElementById('calcNeto');
+      const ventaEl = document.getElementById('calcVenta');
+      if (!selectedProduct) {
+        listaEl.textContent = '$ 0,00'; netoEl.textContent = '$ 0,00'; ventaEl.textContent = '$ 0,00';
+        return;
+      }
+      const precioLista = getEffectivePrice(selectedProduct.precioNum);
+      const dto = parseFloat(document.getElementById('dtoInput').value) || 0;
+      const margen = parseFloat(document.getElementById('margenInput').value) || 0;
+      const costoNeto = precioLista * (1 - dto / 100);
+      const precioVenta = costoNeto * (1 + margen / 100);
+
+      listaEl.textContent = formatMoney(precioLista);
+      netoEl.textContent = formatMoney(costoNeto);
+      ventaEl.textContent = formatMoney(precioVenta);
+      document.getElementById('detailPrice').textContent = formatMoney(precioLista);
+    }
 
     function loadData() {
       const script = document.createElement('script');
       script.src = "https://docs.google." + "com/spreadsheets/d/" + DOC_ID + "/gviz/tq?tqx=responseHandler:handleGoogleData";
-      script.onerror = function() {
-        document.getElementById('statusText').textContent = "Error al conectar con Google Sheets.";
-      };
+      script.onerror = function() { document.getElementById('statusText').textContent = "Error al conectar con Google Sheets."; };
       document.body.appendChild(script);
     }
 
@@ -109,7 +159,6 @@
       return rawStr.split(';').map(entry => {
         const [marca = '', modelo = '', anioRaw = '', spec = ''] = entry.split('|').map(s => s.trim());
         if (!marca) return null;
-
         let from = null, to = null;
         if (anioRaw && anioRaw !== '-' && anioRaw.toLowerCase() !== 'todos') {
           const match = anioRaw.match(/^(\d{4})?\s*-\s*(\d{4})?$/);
@@ -121,11 +170,9 @@
             from = to = parseInt(anioRaw);
           }
         }
-        const cleanAnio = (anioRaw === '-') ? '' : anioRaw;
-        return { marca, modelo, anioStr: cleanAnio, from, to, spec };
+        return { marca, modelo, anioStr: (anioRaw === '-') ? '' : anioRaw, from, to, spec };
       }).filter(Boolean);
     }
-
     window.handleGoogleData = function(json) {
       try {
         const cols = json.table.cols.map(c => (c.label || '').trim().toLowerCase());
@@ -153,8 +200,7 @@
           const rubro = val(idxRub >= 0 ? idxRub : 2);
           const subrubro = val(idxSub >= 0 ? idxSub : 3);
           const imagen = idxImg >= 0 ? val(idxImg) : '';
-          const vehRaw = idxVeh >= 0 ? val(idxVeh) : '';
-          const vehiculos = parseVehicles(vehRaw);
+          const vehiculos = parseVehicles(idxVeh >= 0 ? val(idxVeh) : '');
 
           let precioNum = 0;
           const rawCell = c[idxPre >= 0 ? idxPre : 4];
@@ -175,6 +221,7 @@
         document.getElementById('statusText').textContent = "Error procesando datos: " + err.message;
       }
     };
+
     function populateRubros() {
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
       const select = document.getElementById('rubroSelect');
@@ -255,23 +302,24 @@
       document.getElementById('countText').textContent = matches.length.toLocaleString('es-AR') + " artículos encontrados";
       renderTable(matches.slice(0, MAX_ROWS));
     }
-
     function renderTable(items) {
       const tbody = document.getElementById('tableBody');
       tbody.innerHTML = '';
       items.forEach(item => {
         const tr = document.createElement('tr');
-        const precioFormateado = item.precioNum.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const precioFinal = getEffectivePrice(item.precioNum);
         const td1 = document.createElement('td'); td1.className = 'code-cell'; td1.textContent = item.codigo;
         const td2 = document.createElement('td'); td2.textContent = item.nombre;
         const td3 = document.createElement('td'); td3.textContent = item.rubro;
         const td4 = document.createElement('td'); td4.textContent = item.subrubro;
-        const td5 = document.createElement('td'); td5.className = 'right price-cell'; td5.textContent = '$ ' + precioFormateado;
+        const td5 = document.createElement('td'); td5.className = 'right price-cell'; td5.textContent = formatMoney(precioFinal);
         tr.append(td1, td2, td3, td4, td5);
         tr.onclick = () => {
           document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
           tr.classList.add('selected');
-          showPreview(item, precioFormateado);
+          selectedProduct = item;
+          showPreview(item);
+          updateCalculator();
         };
         tbody.appendChild(tr);
       });
@@ -280,11 +328,11 @@
     let currentGallery = [];
     let currentImgIndex = 0;
 
-    function showPreview(item, precioFormateado) {
+    function showPreview(item) {
       document.getElementById('detailCode').textContent = item.codigo;
       document.getElementById('detailName').textContent = item.nombre;
       document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
-      document.getElementById('detailPrice').textContent = "$ " + precioFormateado;
+      document.getElementById('detailPrice').textContent = formatMoney(getEffectivePrice(item.precioNum));
 
       const appsBox = document.getElementById('appsBox');
       const appsList = document.getElementById('appsList');
@@ -344,6 +392,29 @@
       applyFilters();
     }
 
+    let calcVisible = true;
+    document.getElementById('toggleCalcBtn').addEventListener('click', () => {
+      calcVisible = !calcVisible;
+      document.getElementById('calcFields').style.display = calcVisible ? 'flex' : 'none';
+      document.getElementById('toggleCalcBtn').textContent = calcVisible ? '👁️' : '🙈';
+    });
+
+    if (localStorage.getItem('cat_dto')) document.getElementById('dtoInput').value = localStorage.getItem('cat_dto');
+    if (localStorage.getItem('cat_margen')) document.getElementById('margenInput').value = localStorage.getItem('cat_margen');
+    if (localStorage.getItem('cat_iva') === 'true') {
+      document.getElementById('includeIva').checked = true;
+      document.getElementById('ivaNote').textContent = 'Los precios incluyen IVA (21%)';
+    }
+
+    document.getElementById('dtoInput').addEventListener('input', (e) => { localStorage.setItem('cat_dto', e.target.value); updateCalculator(); });
+    document.getElementById('margenInput').addEventListener('input', (e) => { localStorage.setItem('cat_margen', e.target.value); updateCalculator(); });
+    document.getElementById('includeIva').addEventListener('change', (e) => {
+      localStorage.setItem('cat_iva', e.target.checked);
+      document.getElementById('ivaNote').textContent = e.target.checked ? 'Los precios incluyen IVA (21%)' : 'Los precios no incluyen IVA';
+      applyFilters();
+      updateCalculator();
+    });
+
     document.getElementById('rubroSelect').addEventListener('change', () => { updateSubrubros(); applyFilters(); });
     document.getElementById('subrubroSelect').addEventListener('change', applyFilters);
     document.getElementById('marcaSelect').addEventListener('change', () => { updateModelos(); applyFilters(); });
@@ -354,3 +425,5 @@
     document.getElementById('searchInput').addEventListener('input', applyFilters);
     loadData();
   </script>
+</body>
+</html>
