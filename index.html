@@ -107,24 +107,21 @@
     function parseVehicles(rawStr) {
       if (!rawStr || rawStr.toLowerCase() === 'universal') return [];
       return rawStr.split(';').map(entry => {
-        const parts = entry.split('|').map(s => s.trim());
-        const marca = parts || '';
-        const modelo = parts || '';
-        const anioStr = (parts || '').toString();
-        const spec = parts || '';
+        const [marca = '', modelo = '', anioRaw = '', spec = ''] = entry.split('|').map(s => s.trim());
         if (!marca) return null;
 
         let from = null, to = null;
-        if (anioStr && anioStr !== '-' && anioStr.toLowerCase() !== 'todos') {
-          const match = anioStr.match(/^(\d{4})?\s*-\s*(\d{4})?$/);
+        if (anioRaw && anioRaw !== '-' && anioRaw.toLowerCase() !== 'todos') {
+          const match = anioRaw.match(/^(\d{4})?\s*-\s*(\d{4})?$/);
           if (match) {
-            from = match ? parseInt(match) : null;
-            to = match ? parseInt(match) : null;
-          } else if (/^\d{4}$/.test(anioStr)) {
-            from = to = parseInt(anioStr);
+            const [, yFrom, yTo] = match;
+            from = yFrom ? parseInt(yFrom) : null;
+            to = yTo ? parseInt(yTo) : null;
+          } else if (/^\d{4}$/.test(anioRaw)) {
+            from = to = parseInt(anioRaw);
           }
         }
-        const cleanAnio = (anioStr === '-') ? '' : anioStr;
+        const cleanAnio = (anioRaw === '-') ? '' : anioRaw;
         return { marca, modelo, anioStr: cleanAnio, from, to, spec };
       }).filter(Boolean);
     }
