@@ -78,34 +78,73 @@
     <span id="countText">0 artículos encontrados</span>
   </footer>
   <script>
-    const SHEET_ID = "2PACX-1vQY6QE05m-z6D1Ve08IySDfFLlaXVDGtz_1Oz8mlh5YIxo3ZN-GLToh-HEDEk4vATE8KOUaem5u3WEv";
-    const GID = "1639511738";
-    const CSV_URL = "https://google.com" + SHEET_ID + "/pub?gid=" + GID + "&single=true&output=csv";
+    
+   const DOC_ID = "1EzRuvpNoRhiumVqVRZQp1W7v9nK74h5_B-2Y1giQq_M";
 
     let allProducts = [];
     const MAX_ROWS = 150;
 
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], cur = '', inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i], next = text[i + 1];
-        if (ch === '"') {
-          if (inQuotes && next === '"') { cur += '"'; i++; }
-          else { inQuotes = !inQuotes; }
-        } else if (ch === ',' && !inQuotes) {
-          row.push(cur); cur = '';
-        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
-          if (ch === '\r') i++;
-          row.push(cur); rows.push(row); row = []; cur = '';
-        } else {
-          cur += ch;
-        }
-      }
-      if (cur || row.length) { row.push(cur); rows.push(row); }
-      return rows;
+    function loadData() {
+      const script = document.createElement('script');
+      script.src = "https://google.com" + DOC_ID + "/gviz/tq?tqx=responseHandler:handleGoogleData";
+      script.onerror = function() {
+        document.getElementById('statusText').textContent = "Error: Verificá que la planilla esté compartida como 'Cualquier persona con el enlace'.";
+      };
+      document.body.appendChild(script);
     }
 
+    window.handleGoogleData = function(json) {
+      try {
+        const cols = json.table.cols.map(c => (c.label || '').trim().toLowerCase());
+        const idxCod = cols.findIndex(h => ['código', 'codigo', 'cod'].includes(h));
+        const idxNom = cols.findIndex(h => ['nombre', 'descripcion', 'descripción'].includes(h));
+        const idxRub = cols.findIndex(h => ['rubro', 'categoria'].includes(h));
+        const idxSub = cols.findIndex(h => ['subrubro', 'subcategoria'].includes(h));
+        const idxPre = cols.findIndex(h => ['precio', 'importe'].includes(h));
+        const idxImg = cols.findIndex(h => ['imagen', 'foto', 'url'].includes(h));
+
+        // Si Google tomó la primera fila como datos en vez de encabezados
+        let startRow = 0;
+        if (idxCod === -1 && json.table.rows.length > 0) {
+          startRow = 1;
+        }
+
+        allProducts = [];
+        for (let i = startRow; i < json.table.rows.length; i++) {
+          const c = json.table.rows[i].c;
+          if (!c) continue;
+          const val = (idx) => (idx >= 0 && c[idx] && c[idx].v !== null) ? c[idx].v.toString().trim() : '';
+          const fmt = (idx) => (idx >= 0 && c[idx]) ? (c[idx].f || c[idx].v || '').toString().trim() : '';
+
+          const codigo = val(idxCod >= 0 ? idxCod : 0);
+          const nombre = val(idxNom >= 0 ? idxNom : 1);
+          if (!codigo && !nombre) continue;
+
+          const rubro = val(idxRub >= 0 ? idxRub : 2);
+          const subrubro = val(idxSub >= 0 ? idxSub : 3);
+          const imagen = idxImg >= 0 ? val(idxImg) : '';
+
+          let precioNum = 0;
+          const rawCell = c[idxPre >= 0 ? idxPre : 4];
+          if (rawCell) {
+            if (typeof rawCell.v === 'number') {
+              precioNum = rawCell.v;
+            } else {
+              precioNum = parseFloat(fmt(idxPre >= 0 ? idxPre : 4).replace(/\./g, '').replace(',', '.')) || 0;
+            }
+          }
+
+          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen });
+        }
+
+        document.getElementById('statusText').textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
+        populateRubros();
+        applyFilters();
+      } catch (err) {
+        document.getElementById('statusText').textContent = "Error procesando datos: " + err.message;
+      }
+    };
+    
     async function loadData() {
       const statusEl = document.getElementById('statusText');
       try {
