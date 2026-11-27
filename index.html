@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catálogo de Repuestos y Accesorios</title>
-  <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background-color: #1a1e24; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
@@ -79,74 +78,81 @@
     <span id="countText">0 artículos encontrados</span>
   </footer>
   <script>
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQY6QE05m-z6D1Ve08IySDfFLlaXVDGtz_1Oz8mlh5YIxo3ZN-GLToh-HEDEk4vATE8KOUaem5u3WEv/pub?gid=1639511738&single=true&output=csv";
+    const SHEET_ID = "2PACX-1vQY6QE05m-z6D1Ve08IySDfFLlaXVDGtz_1Oz8mlh5YIxo3ZN-GLToh-HEDEk4vATE8KOUaem5u3WEv";
+    const GID = "1639511738";
+    const CSV_URL = "https://google.com" + SHEET_ID + "/pub?gid=" + GID + "&single=true&output=csv";
+
     let allProducts = [];
     const MAX_ROWS = 150;
 
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') { cur += '"'; i++; }
+          else { inQuotes = !inQuotes; }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cur); cur = '';
+        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          row.push(cur); rows.push(row); row = []; cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur || row.length) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+
     async function loadData() {
       const statusEl = document.getElementById('statusText');
-      const urlsToTry = [
-        CSV_URL,
-        "https://allorigins.win" + encodeURIComponent(CSV_URL),
-        "https://corsproxy.io?" + encodeURIComponent(CSV_URL)
-      ];
+      try {
+        const response = await fetch(CSV_URL);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const csvText = await response.text();
+        const rows = parseCSV(csvText);
+        if (rows.length < 2) throw new Error("Planilla vacía");
 
-      let csvText = null;
-      for (let url of urlsToTry) {
-        try {
-          const response = await fetch(url);
-          if (response.ok) {
-            const text = await response.text();
-            if (text && text.includes(',')) {
-              csvText = text;
-              break;
-            }
-          }
-        } catch (e) {}
-      }
+        const headers = rows.map(h => h.trim().toLowerCase());
+        const idxCod = headers.findIndex(h => ['código', 'codigo', 'cod'].includes(h));
+        const idxNom = headers.findIndex(h => ['nombre', 'descripcion', 'descripción'].includes(h));
+        const idxRub = headers.findIndex(h => ['rubro', 'categoria'].includes(h));
+        const idxSub = headers.findIndex(h => ['subrubro', 'subcategoria'].includes(h));
+        const idxPre = headers.findIndex(h => ['precio', 'importe'].includes(h));
+        const idxImg = headers.findIndex(h => ['imagen', 'foto', 'url'].includes(h));
 
-      if (!csvText) {
-        statusEl.textContent = "No se pudo conectar. Verificá que la hoja esté publicada en la web.";
-        return;
-      }
-
-      Papa.parse(csvText, {
-        header: true,
-        skipEmptyLines: true,
-        complete: function(results) {
-          allProducts = results.data.map(row => {
-            const keys = Object.keys(row);
-            const getVal = (names) => {
-              const found = keys.find(k => names.includes(k.trim().toLowerCase()));
-              return found ? (row[found] || '').toString().trim() : '';
-            };
-            const codigo = getVal(['código', 'codigo', 'cod']);
-            const nombre = getVal(['nombre', 'descripcion', 'descripción', 'articulo']);
-            const rubro = getVal(['rubro', 'categoria']);
-            const subrubro = getVal(['subrubro', 'subcategoria']);
-            const precioRaw = getVal(['precio', 'importe']) || '0';
-            const imagen = getVal(['imagen', 'foto', 'url']);
-            let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.'));
-            if (isNaN(precioNum)) precioNum = 0;
-            return { codigo, nombre, rubro, subrubro, precioRaw, precioNum, imagen };
-          }).filter(item => item.codigo !== '' || item.nombre !== '');
-
-          statusEl.textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
-          populateRubros();
-          applyFilters();
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || r.length < 2) continue;
+          const codigo = (r[idxCod] || '').trim();
+          const nombre = (r[idxNom] || '').trim();
+          if (!codigo && !nombre) continue;
+          const rubro = (r[idxRub] || '').trim();
+          const subrubro = (r[idxSub] || '').trim();
+          const precioRaw = (r[idxPre] || '0').trim();
+          const imagen = idxImg >= 0 ? (r[idxImg] || '').trim() : '';
+          let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.'));
+          if (isNaN(precioNum)) precioNum = 0;
+          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen });
         }
-      });
+
+        statusEl.textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
+        populateRubros();
+        applyFilters();
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      }
     }
-    
+
     function populateRubros() {
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
       const select = document.getElementById('rubroSelect');
       select.innerHTML = '<option value="">Todos los Rubros</option>';
       rubros.forEach(r => {
         const opt = document.createElement('option');
-        opt.value = r;
-        opt.textContent = r;
-        select.appendChild(opt);
+        opt.value = r; opt.textContent = r; select.appendChild(opt);
       });
     }
 
@@ -158,9 +164,7 @@
       const subrubros = [...new Set(filtered.map(p => p.subrubro).filter(Boolean))].sort();
       subrubros.forEach(s => {
         const opt = document.createElement('option');
-        opt.value = s;
-        opt.textContent = s;
-        subSelect.appendChild(opt);
+        opt.value = s; opt.textContent = s; subSelect.appendChild(opt);
       });
     }
 
@@ -176,9 +180,7 @@
         if (hideZero && p.precioNum <= 0) return false;
         if (searchTerms.length > 0) {
           const text = (p.codigo + " " + p.nombre).toLowerCase();
-          for (let term of searchTerms) {
-            if (!text.includes(term)) return false;
-          }
+          for (let term of searchTerms) { if (!text.includes(term)) return false; }
         }
         return true;
       });
@@ -213,11 +215,9 @@
       document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
       document.getElementById('detailPrice').textContent = "$ " + precioFormateado;
       const imageBox = document.getElementById('imageBox');
-      if (item.imagen) {
-        imageBox.innerHTML = '<img src="' + item.imagen + '" onerror="this.parentElement.innerHTML=\'<span>ERROR AL CARGAR IMAGEN</span>\'">';
-      } else {
-        imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
-      }
+      imageBox.innerHTML = item.imagen
+        ? '<img src="' + item.imagen + '" onerror="this.parentElement.innerHTML=\'<span>ERROR AL CARGAR IMAGEN</span>\'">'
+        : '<span>IMAGEN NO DISPONIBLE</span>';
     }
 
     function resetFilters() {
