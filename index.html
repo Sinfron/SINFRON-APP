@@ -4,18 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catálogo de Repuestos y Accesorios</title>
-  <!-- Librería rápida para leer CSV con comas y comillas correctamente -->
   <script src="https://cloudflare.com"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background-color: #1a1e24; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
-    
-    /* Cabecera estilo sistema de gestión */
     header { background-color: #111418; padding: 12px 20px; border-bottom: 2px solid #eab308; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; }
     .brand { font-size: 1.4rem; font-weight: 800; color: #eab308; letter-spacing: 1px; }
     .stats { font-size: 0.85rem; color: #94a3b8; }
-
-    /* Barra de filtros */
     .filters { background-color: #222730; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-bottom: 1px solid #334155; }
     select, input[type="text"] { background-color: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 4px; font-size: 0.95rem; }
     select { min-width: 200px; }
@@ -23,11 +18,7 @@
     .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; user-select: none; }
     button { background-color: #eab308; color: #000; font-weight: bold; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
     button:hover { background-color: #ca8a04; }
-
-    /* Contenedor principal dividido: Tabla a la izquierda, Foto a la derecha */
     .main-container { display: flex; flex: 1; overflow: hidden; }
-    
-    /* Tabla */
     .table-wrapper { flex: 1; overflow-y: auto; background-color: #f8fafc; color: #0f172a; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     thead { position: sticky; top: 0; background-color: #cbd5e1; z-index: 10; }
@@ -40,8 +31,6 @@
     tbody tr.selected { background-color: #fde047; font-weight: 600; }
     .code-cell { font-family: monospace; font-weight: bold; color: #0369a1; white-space: nowrap; }
     .price-cell { font-weight: bold; white-space: nowrap; }
-
-    /* Panel derecho de Imagen y Detalle */
     .preview-panel { width: 320px; background-color: #111418; border-left: 1px solid #334155; padding: 20px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
     .image-box { width: 100%; height: 240px; background-color: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 15px; color: #64748b; padding: 10px; }
     .image-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -49,10 +38,7 @@
     .detail-name { font-size: 1rem; margin-bottom: 10px; line-height: 1.4; }
     .detail-meta { font-size: 0.85rem; color: #94a3b8; margin-bottom: 15px; }
     .detail-price { font-size: 1.6rem; font-weight: bold; color: #4ade80; }
-
-    /* Barra inferior */
     footer { background-color: #111418; padding: 8px 20px; font-size: 0.8rem; color: #94a3b8; border-top: 1px solid #334155; display: flex; justify-content: space-between; }
-
     @media (max-width: 768px) {
       .main-container { flex-direction: column; }
       .preview-panel { width: 100%; height: auto; border-left: none; border-top: 1px solid #334155; }
@@ -60,99 +46,83 @@
   </style>
 </head>
 <body>
-
   <header>
     <div class="brand">CATÁLOGO DE REPUESTOS</div>
     <div class="stats" id="statusText">Cargando base de datos...</div>
   </header>
-
   <div class="filters">
-    <select id="rubroSelect">
-      <option value="">Todos los Rubros</option>
-    </select>
-    <select id="subrubroSelect">
-      <option value="">Todos los Subrubros</option>
-    </select>
+    <select id="rubroSelect"><option value="">Todos los Rubros</option></select>
+    <select id="subrubroSelect"><option value="">Todos los Subrubros</option></select>
     <input type="text" id="searchInput" placeholder="Buscar por Código o Descripción (ej: ADHESIVO, ACC525)...">
-    <label class="checkbox-label">
-      <input type="checkbox" id="hideZeroPrice"> Ocultar precio $ 0,00
-    </label>
+    <label class="checkbox-label"><input type="checkbox" id="hideZeroPrice"> Ocultar precio $ 0,00</label>
     <button onclick="resetFilters()">Limpiar</button>
   </div>
-
   <div class="main-container">
     <div class="table-wrapper">
       <table>
         <thead>
-          <tr>
-            <th>Código</th>
-            <th>Descripción</th>
-            <th>Rubro</th>
-            <th>Subrubro</th>
-            <th class="right">Precio</th>
-          </tr>
+          <tr><th>Código</th><th>Descripción</th><th>Rubro</th><th>Subrubro</th><th class="right">Precio</th></tr>
         </thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
-
     <div class="preview-panel">
-      <div class="image-box" id="imageBox">
-        <span>IMAGEN NO DISPONIBLE</span>
-      </div>
+      <div class="image-box" id="imageBox"><span>IMAGEN NO DISPONIBLE</span></div>
       <div class="detail-code" id="detailCode">-</div>
       <div class="detail-name" id="detailName">Seleccioná un artículo de la lista</div>
       <div class="detail-meta" id="detailMeta"></div>
       <div class="detail-price" id="detailPrice"></div>
     </div>
   </div>
-
   <footer>
     <span>Mostrando máximo 150 resultados por búsqueda para máxima velocidad</span>
     <span id="countText">0 artículos encontrados</span>
   </footer>
-
   <script>
-    // PEGÁ ACÁ EL ENLACE CSV PUBLICADO DESDE GOOGLE SHEETS
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQY6QE05m-z6D1Ve08IySDfFLlaXVDGtz_1Oz8mlh5YIxo3ZN-GLToh-HEDEk4vATE8KOUaem5u3WEv/pub?gid=1639511738&single=true&output=csv";
-
+    const CSV_URL = "https://google.com";
     let allProducts = [];
     const MAX_ROWS = 150;
 
-    // Cargar datos al iniciar
-    Papa.parse(CSV_URL, {
-      download: true,
-      header: true,
-      skipEmptyLines: true,
-      complete: function(results) {
-        allProducts = results.data.map(row => {
-          // Normalizar nombres de columnas por si tienen espacios o mayúsculas distintas
-          const codigo = (row['CÓDIGO'] || row['CODIGO'] || '').trim();
-          const nombre = (row['Nombre'] || row['NOMBRE'] || '').trim();
-          const rubro = (row['Rubro'] || row['RUBRO'] || '').trim();
-          const subrubro = (row['Subrubro'] || row['SUBRUBRO'] || '').trim();
-          const precioRaw = (row['PRECIO'] || row['Precio'] || '0').toString().trim();
-          const imagen = (row['Imagen'] || row['IMAGEN'] || '').trim();
-
-          // Convertir "2669,36" o "13.498,29" a número real para ordenar/filtrar
-          let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.'));
-          if (isNaN(precioNum)) precioNum = 0;
-
-          return { codigo, nombre, rubro, subrubro, precioRaw, precioNum, imagen };
-        }).filter(item => item.codigo !== '' || item.nombre !== '');
-
-        document.getElementById('statusText').textContent = `Base activa: ${allProducts.length.toLocaleString('es-AR')} artículos`;
-        populateRubros();
-        applyFilters();
-      },
-      error: function() {
-        document.getElementById('statusText').textContent = "Error al cargar el CSV. Verificá que el enlace sea público.";
+    async function loadData() {
+      const statusEl = document.getElementById('statusText');
+      try {
+        const response = await fetch(CSV_URL);
+        if (!response.ok) throw new Error("Error");
+        const csvText = await response.text();
+        Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          complete: function(results) {
+            allProducts = results.data.map(row => {
+              const keys = Object.keys(row);
+              const getVal = (names) => {
+                const found = keys.find(k => names.includes(k.trim().toLowerCase()));
+                return found ? (row[found] || '').toString().trim() : '';
+              };
+              const codigo = getVal(['código', 'codigo', 'cod']);
+              const nombre = getVal(['nombre', 'descripcion', 'descripción', 'articulo']);
+              const rubro = getVal(['rubro', 'categoria']);
+              const subrubro = getVal(['subrubro', 'subcategoria']);
+              const precioRaw = getVal(['precio', 'importe']) || '0';
+              const imagen = getVal(['imagen', 'foto', 'url']);
+              let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.'));
+              if (isNaN(precioNum)) precioNum = 0;
+              return { codigo, nombre, rubro, subrubro, precioRaw, precioNum, imagen };
+            }).filter(item => item.codigo !== '' || item.nombre !== '');
+            statusEl.textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
+            populateRubros();
+            applyFilters();
+          }
+        });
+      } catch (err) {
+        statusEl.textContent = "Error al cargar la planilla.";
       }
-    });
+    }
 
     function populateRubros() {
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
       const select = document.getElementById('rubroSelect');
+      select.innerHTML = '<option value="">Todos los Rubros</option>';
       rubros.forEach(r => {
         const opt = document.createElement('option');
         opt.value = r;
@@ -165,11 +135,7 @@
       const selectedRubro = document.getElementById('rubroSelect').value;
       const subSelect = document.getElementById('subrubroSelect');
       subSelect.innerHTML = '<option value="">Todos los Subrubros</option>';
-
-      const filtered = selectedRubro 
-        ? allProducts.filter(p => p.rubro === selectedRubro)
-        : allProducts;
-
+      const filtered = selectedRubro ? allProducts.filter(p => p.rubro === selectedRubro) : allProducts;
       const subrubros = [...new Set(filtered.map(p => p.subrubro).filter(Boolean))].sort();
       subrubros.forEach(s => {
         const opt = document.createElement('option');
@@ -183,37 +149,71 @@
       const rubro = document.getElementById('rubroSelect').value;
       const subrubro = document.getElementById('subrubroSelect').value;
       const hideZero = document.getElementById('hideZeroPrice').checked;
-      // Permite buscar varias palabras en cualquier orden (ej: "POMO 50")
-      const searchTerms = document.getElementById('searchInput').value.toLowerCase().trim().split(/\s+/);
-
+      const rawSearch = document.getElementById('searchInput').value.toLowerCase().trim();
+      const searchTerms = rawSearch ? rawSearch.split(/\s+/) : [];
       const matches = allProducts.filter(p => {
         if (rubro && p.rubro !== rubro) return false;
         if (subrubro && p.subrubro !== subrubro) return false;
         if (hideZero && p.precioNum <= 0) return false;
-
-        if (searchTerms[0] !== '') {
-          const text = `${p.codigo} ${p.nombre}`.toLowerCase();
+        if (searchTerms.length > 0) {
+          const text = (p.codigo + " " + p.nombre).toLowerCase();
           for (let term of searchTerms) {
             if (!text.includes(term)) return false;
           }
         }
         return true;
       });
-
-      document.getElementById('countText').textContent = `${matches.length.toLocaleString('es-AR')} artículos encontrados`;
+      document.getElementById('countText').textContent = matches.length.toLocaleString('es-AR') + " artículos encontrados";
       renderTable(matches.slice(0, MAX_ROWS));
     }
 
     function renderTable(items) {
       const tbody = document.getElementById('tableBody');
       tbody.innerHTML = '';
-
       items.forEach(item => {
         const tr = document.createElement('tr');
         const precioFormateado = item.precioNum.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        
-        tr.innerHTML = `
-          <td class="code-cell">${item.codigo}</td>
-          <td>${item.nombre}</td>
-          <td>${item.rubro}</td>
-          <td>${item.subrubro}</td>
+        const td1 = document.createElement('td'); td1.className = 'code-cell'; td1.textContent = item.codigo;
+        const td2 = document.createElement('td'); td2.textContent = item.nombre;
+        const td3 = document.createElement('td'); td3.textContent = item.rubro;
+        const td4 = document.createElement('td'); td4.textContent = item.subrubro;
+        const td5 = document.createElement('td'); td5.className = 'right price-cell'; td5.textContent = '$ ' + precioFormateado;
+        tr.append(td1, td2, td3, td4, td5);
+        tr.onclick = () => {
+          document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
+          tr.classList.add('selected');
+          showPreview(item, precioFormateado);
+        };
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showPreview(item, precioFormateado) {
+      document.getElementById('detailCode').textContent = item.codigo;
+      document.getElementById('detailName').textContent = item.nombre;
+      document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
+      document.getElementById('detailPrice').textContent = "$ " + precioFormateado;
+      const imageBox = document.getElementById('imageBox');
+      if (item.imagen) {
+        imageBox.innerHTML = '<img src="' + item.imagen + '" onerror="this.parentElement.innerHTML=\'<span>ERROR AL CARGAR IMAGEN</span>\'">';
+      } else {
+        imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
+      }
+    }
+
+    function resetFilters() {
+      document.getElementById('rubroSelect').value = '';
+      updateSubrubros();
+      document.getElementById('searchInput').value = '';
+      document.getElementById('hideZeroPrice').checked = false;
+      applyFilters();
+    }
+
+    document.getElementById('rubroSelect').addEventListener('change', () => { updateSubrubros(); applyFilters(); });
+    document.getElementById('subrubroSelect').addEventListener('change', applyFilters);
+    document.getElementById('hideZeroPrice').addEventListener('change', applyFilters);
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    loadData();
+  </script>
+</body>
+</html>
