@@ -204,7 +204,7 @@
       });
     }
 
-        let currentGallery = [];
+ let currentGallery = [];
     let currentImgIndex = 0;
 
     function showPreview(item, precioFormateado) {
@@ -217,59 +217,49 @@
       currentImgIndex = 0;
 
       if (item.imagen) {
-        // Acepta coma (,) o punto y coma (;) si se escribe manualmente en la planilla
         currentGallery = item.imagen.split(/[,;]/).map(name => {
           const clean = name.trim();
           return clean.startsWith('http') ? clean : 'fotos/' + clean;
         }).filter(Boolean);
+        renderGalleryImage();
       } else if (item.codigo) {
-        // Si la celda está vacía, busca automáticamente CODIGO.jpg, CODIGO_2.jpg, _3.jpg y _4.jpg
-        currentGallery = [
+        const candidates = [
           'fotos/' + item.codigo + '.jpg',
           'fotos/' + item.codigo + '_2.jpg',
           'fotos/' + item.codigo + '_3.jpg',
           'fotos/' + item.codigo + '_4.jpg'
         ];
+        // Verifica cuáles existen realmente antes de armar la galería
+        Promise.all(candidates.map(url => new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => resolve(url);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        }))).then(validUrls => {
+          currentGallery = validUrls.filter(Boolean);
+          renderGalleryImage();
+        });
+      } else {
+        renderGalleryImage();
       }
-
-      renderGalleryImage(true);
     }
 
-    function renderGalleryImage(isFirstLoad) {
+    function renderGalleryImage() {
       const imageBox = document.getElementById('imageBox');
       if (currentGallery.length === 0) {
         imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
         return;
       }
 
-      const src = currentGallery[currentImgIndex];
       const img = document.createElement('img');
-      img.src = src;
+      img.src = currentGallery[currentImgIndex];
+      imageBox.innerHTML = '';
+      imageBox.style.position = 'relative';
+      imageBox.appendChild(img);
 
-      img.onload = function() {
-        imageBox.innerHTML = '';
-        imageBox.style.position = 'relative';
-        imageBox.appendChild(img);
-
-        if (isFirstLoad && currentGallery.length > 1) {
-          const testImg = new Image();
-          testImg.src = currentGallery[1];
-          testImg.onload = () => addGalleryControls(imageBox);
-          testImg.onerror = () => { currentGallery = [currentGallery[0]]; };
-        } else if (currentGallery.length > 1) {
-          addGalleryControls(imageBox);
-        }
-      };
-
-      img.onerror = function() {
-        if (currentImgIndex === 0) {
-          imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
-        } else {
-          currentGallery = currentGallery.slice(0, currentImgIndex);
-          currentImgIndex = 0;
-          renderGalleryImage(false);
-        }
-      };
+      if (currentGallery.length > 1) {
+        addGalleryControls(imageBox);
+      }
     }
 
     function addGalleryControls(container) {
