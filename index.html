@@ -10,12 +10,14 @@
     header { background-color: #111418; padding: 12px 20px; border-bottom: 2px solid #eab308; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; }
     .brand { font-size: 1.4rem; font-weight: 800; color: #eab308; letter-spacing: 1px; }
     .stats { font-size: 0.85rem; color: #94a3b8; }
-    .filters { background-color: #222730; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; border-bottom: 1px solid #334155; }
-    select, input[type="text"] { background-color: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 4px; font-size: 0.95rem; }
-    select { min-width: 200px; }
-    input[type="text"] { flex: 1; min-width: 260px; }
-    .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; user-select: none; }
-    button { background-color: #eab308; color: #000; font-weight: bold; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+    .filters { background-color: #222730; padding: 10px 20px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #334155; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="text"], input[type="number"] { background-color: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 7px 10px; border-radius: 4px; font-size: 0.9rem; }
+    select { min-width: 180px; }
+    input[type="text"] { flex: 1; min-width: 240px; }
+    input[type="number"] { width: 110px; }
+    .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; cursor: pointer; user-select: none; color: #cbd5e1; }
+    button { background-color: #eab308; color: #000; font-weight: bold; border: none; padding: 7px 15px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
     button:hover { background-color: #ca8a04; }
     .main-container { display: flex; flex: 1; overflow: hidden; }
     .table-wrapper { flex: 1; overflow-y: auto; background-color: #f8fafc; color: #0f172a; }
@@ -30,18 +32,19 @@
     tbody tr.selected { background-color: #fde047; font-weight: 600; }
     .code-cell { font-family: monospace; font-weight: bold; color: #0369a1; white-space: nowrap; }
     .price-cell { font-weight: bold; white-space: nowrap; }
-    .preview-panel { width: 320px; background-color: #111418; border-left: 1px solid #334155; padding: 20px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
-    .image-box { width: 100%; height: 240px; background-color: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 15px; color: #64748b; padding: 10px; }
+    .preview-panel { width: 340px; background-color: #111418; border-left: 1px solid #334155; padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
+    .image-box { width: 100%; height: 220px; background-color: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; color: #64748b; padding: 8px; flex-shrink: 0; }
     .image-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .detail-code { color: #eab308; font-family: monospace; font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; }
-    .detail-name { font-size: 1rem; margin-bottom: 10px; line-height: 1.4; }
-    .detail-meta { font-size: 0.85rem; color: #94a3b8; margin-bottom: 15px; }
-    .detail-price { font-size: 1.6rem; font-weight: bold; color: #4ade80; }
+    .detail-code { color: #eab308; font-family: monospace; font-size: 1.1rem; font-weight: bold; margin-bottom: 4px; }
+    .detail-name { font-size: 0.95rem; margin-bottom: 8px; line-height: 1.35; }
+    .detail-meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px; }
+    .detail-price { font-size: 1.5rem; font-weight: bold; color: #4ade80; margin-bottom: 12px; }
+    .apps-box { width: 100%; text-align: left; background-color: #1e293b; border-radius: 6px; padding: 10px; font-size: 0.82rem; display: none; }
+    .apps-title { color: #eab308; font-weight: bold; margin-bottom: 6px; font-size: 0.85rem; }
+    .app-item { padding: 4px 0; border-bottom: 1px solid #334155; color: #e2e8f0; }
+    .app-item:last-child { border-bottom: none; }
+    .app-spec { color: #94a3b8; font-style: italic; display: block; font-size: 0.78rem; }
     footer { background-color: #111418; padding: 8px 20px; font-size: 0.8rem; color: #94a3b8; border-top: 1px solid #334155; display: flex; justify-content: space-between; }
-    @media (max-width: 768px) {
-      .main-container { flex-direction: column; }
-      .preview-panel { width: 100%; height: auto; border-left: none; border-top: 1px solid #334155; }
-    }
   </style>
 </head>
 <body>
@@ -50,18 +53,24 @@
     <div class="stats" id="statusText">Cargando base de datos...</div>
   </header>
   <div class="filters">
-    <select id="rubroSelect"><option value="">Todos los Rubros</option></select>
-    <select id="subrubroSelect"><option value="">Todos los Subrubros</option></select>
-    <input type="text" id="searchInput" placeholder="Buscar por Código o Descripción (ej: ADHESIVO, ACC525)...">
-    <label class="checkbox-label"><input type="checkbox" id="hideZeroPrice"> Ocultar precio $ 0,00</label>
-    <button onclick="resetFilters()">Limpiar</button>
+    <div class="filter-row">
+      <select id="rubroSelect"><option value="">Todos los Rubros</option></select>
+      <select id="subrubroSelect"><option value="">Todos los Subrubros</option></select>
+      <input type="text" id="searchInput" placeholder="Buscar por Código, Descripción o Especificación (ej: F8Q, 3 puertas)...">
+    </div>
+    <div class="filter-row">
+      <select id="marcaSelect"><option value="">Todas las Marcas</option></select>
+      <select id="modeloSelect"><option value="">Todos los Modelos</option></select>
+      <input type="number" id="anioInput" placeholder="Año (ej: 2015)" min="1950" max="2035">
+      <label class="checkbox-label"><input type="checkbox" id="includeUniversal"> Incluir universales</label>
+      <label class="checkbox-label"><input type="checkbox" id="hideZeroPrice"> Ocultar $ 0,00</label>
+      <button onclick="resetFilters()">Limpiar</button>
+    </div>
   </div>
   <div class="main-container">
     <div class="table-wrapper">
       <table>
-        <thead>
-          <tr><th>Código</th><th>Descripción</th><th>Rubro</th><th>Subrubro</th><th class="right">Precio</th></tr>
-        </thead>
+        <thead><tr><th>Código</th><th>Descripción</th><th>Rubro</th><th>Subrubro</th><th class="right">Precio</th></tr></thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
@@ -71,27 +80,52 @@
       <div class="detail-name" id="detailName">Seleccioná un artículo de la lista</div>
       <div class="detail-meta" id="detailMeta"></div>
       <div class="detail-price" id="detailPrice"></div>
+      <div class="apps-box" id="appsBox">
+        <div class="apps-title">APLICACIONES COMPATIBLES:</div>
+        <div id="appsList"></div>
+      </div>
     </div>
   </div>
   <footer>
-    <span>Mostrando máximo 150 resultados por búsqueda para máxima velocidad</span>
+    <span>Mostrando máximo 150 resultados por búsqueda</span>
     <span id="countText">0 artículos encontrados</span>
   </footer>
-  
- <script>
-    // PEGÁ ACÁ EL ID DE LA BARRA DE DIRECCIONES DE TU PLANILLA (ENTRE /d/ Y /edit)
+  <script>
     const DOC_ID = "1EzRuvpNoRhiumVqVRZQp1W7v9nK74h5_B-2Y1giQq_M";
-
     let allProducts = [];
     const MAX_ROWS = 150;
 
     function loadData() {
       const script = document.createElement('script');
-     script.src = "https://docs.google." + "com/spreadsheets/d/" + DOC_ID + "/gviz/tq?tqx=responseHandler:handleGoogleData";
+      script.src = "https://docs.google." + "com/spreadsheets/d/" + DOC_ID + "/gviz/tq?tqx=responseHandler:handleGoogleData";
       script.onerror = function() {
-        document.getElementById('statusText').textContent = "Error: Verificá que la planilla esté compartida como 'Cualquier persona con el enlace'.";
+        document.getElementById('statusText').textContent = "Error al conectar con Google Sheets.";
       };
       document.body.appendChild(script);
+    }
+
+    function parseVehicles(rawStr) {
+      if (!rawStr || rawStr.toLowerCase() === 'universal') return [];
+      return rawStr.split(';').map(entry => {
+        const parts = entry.split('|').map(s => s.trim());
+        const marca = parts || '';
+        const modelo = parts || '';
+        const anioStr = parts || '';
+        const spec = parts || '';
+        if (!marca) return null;
+
+        let from = null, to = null;
+        if (anioStr && anioStr.toLowerCase() !== 'todos') {
+          const match = anioStr.match(/^(\d{4})?\s*-\s*(\d{4})?$/);
+          if (match) {
+            from = match ? parseInt(match) : null;
+            to = match ? parseInt(match) : null;
+          } else if (/^\d{4}$/.test(anioStr)) {
+            from = to = parseInt(anioStr);
+          }
+        }
+        return { marca, modelo, anioStr, from, to, spec };
+      }).filter(Boolean);
     }
 
     window.handleGoogleData = function(json) {
@@ -103,6 +137,7 @@
         const idxSub = cols.findIndex(h => ['subrubro', 'subcategoria'].includes(h));
         const idxPre = cols.findIndex(h => ['precio', 'importe'].includes(h));
         const idxImg = cols.findIndex(h => ['imagen', 'foto', 'url'].includes(h));
+        const idxVeh = cols.findIndex(h => ['vehiculos', 'vehículos', 'aplicaciones', 'aplicacion'].includes(h));
 
         let startRow = (idxCod === -1 && json.table.rows.length > 0) ? 1 : 0;
         allProducts = [];
@@ -120,65 +155,105 @@
           const rubro = val(idxRub >= 0 ? idxRub : 2);
           const subrubro = val(idxSub >= 0 ? idxSub : 3);
           const imagen = idxImg >= 0 ? val(idxImg) : '';
+          const vehRaw = idxVeh >= 0 ? val(idxVeh) : '';
+          const vehiculos = parseVehicles(vehRaw);
 
           let precioNum = 0;
           const rawCell = c[idxPre >= 0 ? idxPre : 4];
           if (rawCell) {
-            if (typeof rawCell.v === 'number') {
-              precioNum = rawCell.v;
-            } else {
-              precioNum = parseFloat(fmt(idxPre >= 0 ? idxPre : 4).replace(/\./g, '').replace(',', '.')) || 0;
-            }
+            if (typeof rawCell.v === 'number') precioNum = rawCell.v;
+            else precioNum = parseFloat(fmt(idxPre >= 0 ? idxPre : 4).replace(/\./g, '').replace(',', '.')) || 0;
           }
-          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen });
+
+          const vehSearchText = vehiculos.map(v => `${v.marca} ${v.modelo} ${v.spec}`).join(' ').toLowerCase();
+          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen, vehiculos, vehSearchText });
         }
 
         document.getElementById('statusText').textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
         populateRubros();
+        populateMarcas();
         applyFilters();
       } catch (err) {
         document.getElementById('statusText').textContent = "Error procesando datos: " + err.message;
       }
     };
-
     function populateRubros() {
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
       const select = document.getElementById('rubroSelect');
       select.innerHTML = '<option value="">Todos los Rubros</option>';
-      rubros.forEach(r => {
-        const opt = document.createElement('option');
-        opt.value = r; opt.textContent = r; select.appendChild(opt);
-      });
+      rubros.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; select.appendChild(o); });
     }
 
     function updateSubrubros() {
-      const selectedRubro = document.getElementById('rubroSelect').value;
+      const selected = document.getElementById('rubroSelect').value;
       const subSelect = document.getElementById('subrubroSelect');
       subSelect.innerHTML = '<option value="">Todos los Subrubros</option>';
-      const filtered = selectedRubro ? allProducts.filter(p => p.rubro === selectedRubro) : allProducts;
-      const subrubros = [...new Set(filtered.map(p => p.subrubro).filter(Boolean))].sort();
-      subrubros.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s; opt.textContent = s; subSelect.appendChild(opt);
+      const filtered = selected ? allProducts.filter(p => p.rubro === selected) : allProducts;
+      const subs = [...new Set(filtered.map(p => p.subrubro).filter(Boolean))].sort();
+      subs.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; subSelect.appendChild(o); });
+    }
+
+    function populateMarcas() {
+      const marcasSet = new Set();
+      allProducts.forEach(p => p.vehiculos.forEach(v => { if (v.marca) marcasSet.add(v.marca); }));
+      const select = document.getElementById('marcaSelect');
+      select.innerHTML = '<option value="">Todas las Marcas</option>';
+      [...marcasSet].sort().forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; select.appendChild(o); });
+    }
+
+    function updateModelos() {
+      const selectedMarca = document.getElementById('marcaSelect').value;
+      const modSelect = document.getElementById('modeloSelect');
+      modSelect.innerHTML = '<option value="">Todos los Modelos</option>';
+      const modelosSet = new Set();
+      allProducts.forEach(p => {
+        p.vehiculos.forEach(v => {
+          if ((!selectedMarca || v.marca === selectedMarca) && v.modelo) modelosSet.add(v.modelo);
+        });
       });
+      [...modelosSet].sort().forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; modSelect.appendChild(o); });
     }
 
     function applyFilters() {
       const rubro = document.getElementById('rubroSelect').value;
       const subrubro = document.getElementById('subrubroSelect').value;
+      const marca = document.getElementById('marcaSelect').value;
+      const modelo = document.getElementById('modeloSelect').value;
+      const anioVal = document.getElementById('anioInput').value.trim();
+      const anio = anioVal ? parseInt(anioVal) : null;
+      const includeUniv = document.getElementById('includeUniversal').checked;
       const hideZero = document.getElementById('hideZeroPrice').checked;
       const rawSearch = document.getElementById('searchInput').value.toLowerCase().trim();
       const searchTerms = rawSearch ? rawSearch.split(/\s+/) : [];
+      const hasVehicleFilter = Boolean(marca || modelo || anio);
+
       const matches = allProducts.filter(p => {
         if (rubro && p.rubro !== rubro) return false;
         if (subrubro && p.subrubro !== subrubro) return false;
         if (hideZero && p.precioNum <= 0) return false;
+        if (hasVehicleFilter) {
+          if (p.vehiculos.length === 0) {
+            if (!includeUniv) return false;
+          } else {
+            const matchVeh = p.vehiculos.some(v => {
+              if (marca && v.marca !== marca) return false;
+              if (modelo && v.modelo !== modelo) return false;
+              if (anio && !isNaN(anio)) {
+                if (v.from !== null && anio < v.from) return false;
+                if (v.to !== null && anio > v.to) return false;
+              }
+              return true;
+            });
+            if (!matchVeh) return false;
+          }
+        }
         if (searchTerms.length > 0) {
-          const text = (p.codigo + " " + p.nombre).toLowerCase();
+          const text = (p.codigo + " " + p.nombre + " " + p.vehSearchText).toLowerCase();
           for (let term of searchTerms) { if (!text.includes(term)) return false; }
         }
         return true;
       });
+
       document.getElementById('countText').textContent = matches.length.toLocaleString('es-AR') + " artículos encontrados";
       renderTable(matches.slice(0, MAX_ROWS));
     }
@@ -204,7 +279,7 @@
       });
     }
 
- let currentGallery = [];
+    let currentGallery = [];
     let currentImgIndex = 0;
 
     function showPreview(item, precioFormateado) {
@@ -212,33 +287,30 @@
       document.getElementById('detailName').textContent = item.nombre;
       document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
       document.getElementById('detailPrice').textContent = "$ " + precioFormateado;
-      
+
+      const appsBox = document.getElementById('appsBox');
+      const appsList = document.getElementById('appsList');
+      if (item.vehiculos.length > 0) {
+        appsBox.style.display = 'block';
+        appsList.innerHTML = item.vehiculos.map(v => {
+          const yearTxt = v.anioStr ? ' (' + v.anioStr + ')' : '';
+          const specTxt = v.spec ? '<span class="app-spec">' + v.spec + '</span>' : '';
+          return '<div class="app-item"><strong>' + v.marca + ' ' + v.modelo + '</strong>' + yearTxt + specTxt + '</div>';
+        }).join('');
+      } else {
+        appsBox.style.display = 'none';
+      }
+
       currentGallery = [];
       currentImgIndex = 0;
-
       if (item.imagen) {
-        currentGallery = item.imagen.split(/[,;]/).map(name => {
-          const clean = name.trim();
-          return clean.startsWith('http') ? clean : 'fotos/' + clean;
-        }).filter(Boolean);
+        currentGallery = item.imagen.split(/[,;]/).map(n => n.trim()).filter(Boolean).map(n => n.startsWith('http') ? n : 'fotos/' + n);
         renderGalleryImage();
       } else if (item.codigo) {
-        const candidates = [
-          'fotos/' + item.codigo + '.jpg',
-          'fotos/' + item.codigo + '_2.jpg',
-          'fotos/' + item.codigo + '_3.jpg',
-          'fotos/' + item.codigo + '_4.jpg'
-        ];
-        // Verifica cuáles existen realmente antes de armar la galería
-        Promise.all(candidates.map(url => new Promise(resolve => {
-          const img = new Image();
-          img.onload = () => resolve(url);
-          img.onerror = () => resolve(null);
-          img.src = url;
-        }))).then(validUrls => {
-          currentGallery = validUrls.filter(Boolean);
-          renderGalleryImage();
-        });
+        const candidates = ['fotos/' + item.codigo + '.jpg', 'fotos/' + item.codigo + '_2.jpg', 'fotos/' + item.codigo + '_3.jpg', 'fotos/' + item.codigo + '_4.jpg'];
+        Promise.all(candidates.map(url => new Promise(res => {
+          const img = new Image(); img.onload = () => res(url); img.onerror = () => res(null); img.src = url;
+        }))).then(valid => { currentGallery = valid.filter(Boolean); renderGalleryImage(); });
       } else {
         renderGalleryImage();
       }
@@ -246,120 +318,29 @@
 
     function renderGalleryImage() {
       const imageBox = document.getElementById('imageBox');
-      if (currentGallery.length === 0) {
-        imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
-        return;
-      }
-
+      if (currentGallery.length === 0) { imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>'; return; }
       const img = document.createElement('img');
       img.src = currentGallery[currentImgIndex];
-      imageBox.innerHTML = '';
-      imageBox.style.position = 'relative';
-      imageBox.appendChild(img);
-
-      if (currentGallery.length > 1) {
-        addGalleryControls(imageBox);
-      }
+      imageBox.innerHTML = ''; imageBox.style.position = 'relative'; imageBox.appendChild(img);
+      if (currentGallery.length > 1) addGalleryControls(imageBox);
     }
 
     function addGalleryControls(container) {
       const btnStyle = 'position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; font-weight:bold; font-size:16px; padding:0; z-index:5;';
-      
-      const prevBtn = document.createElement('button');
-      prevBtn.innerHTML = '&#9664;';
-      prevBtn.style.cssText = btnStyle + 'left:8px;';
-      prevBtn.onclick = (e) => {
-        e.stopPropagation();
-        currentImgIndex = (currentImgIndex - 1 + currentGallery.length) % currentGallery.length;
-        renderGalleryImage(false);
-      };
-
-      const nextBtn = document.createElement('button');
-      nextBtn.innerHTML = '&#9654;';
-      nextBtn.style.cssText = btnStyle + 'right:8px;';
-      nextBtn.onclick = (e) => {
-        e.stopPropagation();
-        currentImgIndex = (currentImgIndex + 1) % currentGallery.length;
-        renderGalleryImage(false);
-      };
-
-      const counter = document.createElement('span');
-      counter.textContent = (currentImgIndex + 1) + ' / ' + currentGallery.length;
+      const prevBtn = document.createElement('button'); prevBtn.innerHTML = '&#9664;'; prevBtn.style.cssText = btnStyle + 'left:8px;';
+      prevBtn.onclick = (e) => { e.stopPropagation(); currentImgIndex = (currentImgIndex - 1 + currentGallery.length) % currentGallery.length; renderGalleryImage(); };
+      const nextBtn = document.createElement('button'); nextBtn.innerHTML = '&#9654;'; nextBtn.style.cssText = btnStyle + 'right:8px;';
+      nextBtn.onclick = (e) => { e.stopPropagation(); currentImgIndex = (currentImgIndex + 1) % currentGallery.length; renderGalleryImage(); };
+      const counter = document.createElement('span'); counter.textContent = (currentImgIndex + 1) + ' / ' + currentGallery.length;
       counter.style.cssText = 'position:absolute; bottom:6px; right:8px; background:rgba(0,0,0,0.65); color:#fff; font-size:11px; padding:2px 6px; border-radius:4px;';
-
-      container.append(prevBtn, nextBtn, counter);
-    }
-
-    function renderGalleryImage(isFirstLoad) {
-      const imageBox = document.getElementById('imageBox');
-      if (currentGallery.length === 0) {
-        imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
-        return;
-      }
-
-      const src = currentGallery[currentImgIndex];
-      const img = document.createElement('img');
-      img.src = src;
-
-      img.onload = function() {
-        imageBox.innerHTML = '';
-        imageBox.style.position = 'relative';
-        imageBox.appendChild(img);
-
-        // Si estamos en la foto 1, probamos silenciosamente si existe _2 para saber si mostramos flechas
-        if (isFirstLoad && currentGallery.length > 1) {
-          const testImg = new Image();
-          testImg.src = currentGallery[1];
-          testImg.onload = () => addGalleryControls(imageBox);
-          testImg.onerror = () => { currentGallery = [currentGallery[0]]; };
-        } else if (currentGallery.length > 1) {
-          addGalleryControls(imageBox);
-        }
-      };
-
-      img.onerror = function() {
-        if (currentImgIndex === 0) {
-          imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
-        } else {
-          // Si llegó al final de las fotos existentes, vuelve a la primera
-          currentGallery = currentGallery.slice(0, currentImgIndex);
-          currentImgIndex = 0;
-          renderGalleryImage(false);
-        }
-      };
-    }
-
-    function addGalleryControls(container) {
-      const btnStyle = 'position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.6); color:#fff; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; font-weight:bold; font-size:16px; padding:0;';
-      
-      const prevBtn = document.createElement('button');
-      prevBtn.innerHTML = '&#9664;';
-      prevBtn.style.cssText = btnStyle + 'left:8px;';
-      prevBtn.onclick = (e) => {
-        e.stopPropagation();
-        currentImgIndex = (currentImgIndex - 1 + currentGallery.length) % currentGallery.length;
-        renderGalleryImage(false);
-      };
-
-      const nextBtn = document.createElement('button');
-      nextBtn.innerHTML = '&#9654;';
-      nextBtn.style.cssText = btnStyle + 'right:8px;';
-      nextBtn.onclick = (e) => {
-        e.stopPropagation();
-        currentImgIndex = (currentImgIndex + 1) % currentGallery.length;
-        renderGalleryImage(false);
-      };
-
-      const counter = document.createElement('span');
-      counter.textContent = (currentImgIndex + 1) + ' / ' + currentGallery.length;
-      counter.style.cssText = 'position:absolute; bottom:6px; right:8px; background:rgba(0,0,0,0.6); color:#fff; font-size:11px; padding:2px 6px; border-radius:4px;';
-
       container.append(prevBtn, nextBtn, counter);
     }
 
     function resetFilters() {
-      document.getElementById('rubroSelect').value = '';
-      updateSubrubros();
+      document.getElementById('rubroSelect').value = ''; updateSubrubros();
+      document.getElementById('marcaSelect').value = ''; updateModelos();
+      document.getElementById('anioInput').value = '';
+      document.getElementById('includeUniversal').checked = false;
       document.getElementById('searchInput').value = '';
       document.getElementById('hideZeroPrice').checked = false;
       applyFilters();
@@ -367,9 +348,11 @@
 
     document.getElementById('rubroSelect').addEventListener('change', () => { updateSubrubros(); applyFilters(); });
     document.getElementById('subrubroSelect').addEventListener('change', applyFilters);
+    document.getElementById('marcaSelect').addEventListener('change', () => { updateModelos(); applyFilters(); });
+    document.getElementById('modeloSelect').addEventListener('change', applyFilters);
+    document.getElementById('anioInput').addEventListener('input', applyFilters);
+    document.getElementById('includeUniversal').addEventListener('change', applyFilters);
     document.getElementById('hideZeroPrice').addEventListener('change', applyFilters);
     document.getElementById('searchInput').addEventListener('input', applyFilters);
     loadData();
   </script>
-</body>
-</html>
