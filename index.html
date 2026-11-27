@@ -110,12 +110,12 @@
         const parts = entry.split('|').map(s => s.trim());
         const marca = parts || '';
         const modelo = parts || '';
-        const anioStr = parts || '';
+        const anioStr = (parts || '').toString();
         const spec = parts || '';
         if (!marca) return null;
 
         let from = null, to = null;
-        if (anioStr && anioStr.toLowerCase() !== 'todos') {
+        if (anioStr && anioStr !== '-' && anioStr.toLowerCase() !== 'todos') {
           const match = anioStr.match(/^(\d{4})?\s*-\s*(\d{4})?$/);
           if (match) {
             from = match ? parseInt(match) : null;
@@ -124,7 +124,8 @@
             from = to = parseInt(anioStr);
           }
         }
-        return { marca, modelo, anioStr, from, to, spec };
+        const cleanAnio = (anioStr === '-') ? '' : anioStr;
+        return { marca, modelo, anioStr: cleanAnio, from, to, spec };
       }).filter(Boolean);
     }
 
