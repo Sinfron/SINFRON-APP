@@ -209,10 +209,24 @@
       document.getElementById('detailName').textContent = item.nombre;
       document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
       document.getElementById('detailPrice').textContent = "$ " + precioFormateado;
+      
       const imageBox = document.getElementById('imageBox');
-      imageBox.innerHTML = item.imagen
-        ? '<img src="' + item.imagen + '" onerror="this.parentElement.innerHTML=\'<span>ERROR AL CARGAR IMAGEN</span>\'">'
-        : '<span>IMAGEN NO DISPONIBLE</span>';
+      let imgSrc = "";
+
+      if (item.imagen) {
+        // Si pusiste algo en la columna IMAGEN, toma la primera foto y le agrega "fotos/" si no es URL completa
+        const primeraFoto = item.imagen.split(',')[0].trim();
+        imgSrc = primeraFoto.startsWith('http') ? primeraFoto : 'fotos/' + primeraFoto;
+      } else if (item.codigo) {
+        // Si la celda IMAGEN está vacía, busca automáticamente fotos/CODIGO.jpg
+        imgSrc = 'fotos/' + item.codigo + '.jpg';
+      }
+
+      if (imgSrc) {
+        imageBox.innerHTML = '<img src="' + imgSrc + '" onerror="this.parentElement.innerHTML=\'<span>IMAGEN NO DISPONIBLE</span>\'">';
+      } else {
+        imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>';
+      }
     }
 
     function resetFilters() {
