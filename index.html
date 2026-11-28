@@ -246,11 +246,22 @@
     }
 
     function populateMarcas() {
+      const selectedRubro = document.getElementById('rubroSelect').value;
+      const selectedSubrubro = document.getElementById('subrubroSelect').value;
       const marcasSet = new Set();
-      allProducts.forEach(p => p.vehiculos.forEach(v => { if (v.marca) marcasSet.add(v.marca); }));
+
+      allProducts.forEach(p => {
+        if (selectedRubro && p.rubro !== selectedRubro) return;
+        if (selectedSubrubro && p.subrubro !== selectedSubrubro) return;
+        p.vehiculos.forEach(v => { if (v.marca) marcasSet.add(v.marca); });
+      });
+
       const select = document.getElementById('marcaSelect');
       select.innerHTML = '<option value="">Todas las Marcas</option>';
-      [...marcasSet].sort().forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; select.appendChild(o); });
+      [...marcasSet].sort().forEach(m => {
+        const o = document.createElement('option');
+        o.value = m; o.textContent = m; select.appendChild(o);
+      });
     }
 
     function updateModelos() {
@@ -422,8 +433,17 @@
       updateCalculator();
     });
 
-    document.getElementById('rubroSelect').addEventListener('change', () => { updateSubrubros(); applyFilters(); });
-    document.getElementById('subrubroSelect').addEventListener('change', applyFilters);
+    document.getElementById('rubroSelect').addEventListener('change', () => {
+      updateSubrubros();
+      populateMarcas();
+      updateModelos();
+      applyFilters();
+    });
+    document.getElementById('subrubroSelect').addEventListener('change', () => {
+      populateMarcas();
+      updateModelos();
+      applyFilters();
+    });
     document.getElementById('marcaSelect').addEventListener('change', () => { updateModelos(); applyFilters(); });
     document.getElementById('modeloSelect').addEventListener('change', applyFilters);
     document.getElementById('anioInput').addEventListener('input', applyFilters);
