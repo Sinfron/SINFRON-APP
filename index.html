@@ -19,15 +19,27 @@
     .login-btn { width: 100%; padding: 11px; background: #eab308; color: #000; font-weight: bold; font-size: 1rem; border: none; border-radius: 5px; cursor: pointer; }
     .login-btn:hover { background: #ca8a04; }
     .login-error { color: #f87171; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
+    .profile-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 6000; align-items: center; justify-content: center; padding: 20px; }
+    .profile-modal.open { display: flex; }
+    .profile-card { background: #1e293b; border: 2px solid #eab308; border-radius: 10px; padding: 24px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; position: relative; }
+    .profile-card h3 { margin: 0 0 14px; color: #eab308; font-size: 1.25rem; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+    .prof-field { margin-bottom: 10px; text-align: left; }
+    .prof-field label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 3px; }
+    .prof-field input { width: 100%; padding: 8px 10px; border-radius: 4px; border: 1px solid #475569; font-size: 0.92rem; }
+    .prof-field input[readonly] { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+    .prof-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #334155; }
+    .prof-msg { font-size: 0.85rem; margin-top: 8px; min-height: 18px; }
     header { background-color: #111418; padding: 10px 20px; border-bottom: 2px solid #eab308; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; }
     .brand-area { display: flex; align-items: center; gap: 12px; }
     .brand-logo { height: 48px; width: auto; object-fit: contain; border-radius: 4px; }
     .brand { font-size: 1.35rem; font-weight: 800; color: #eab308; letter-spacing: 1px; }
     .stats { font-size: 0.82rem; color: #94a3b8; }
-    .contact-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 0.85rem; color: #cbd5e1; }
+    .contact-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.85rem; color: #cbd5e1; }
     .contact-item { display: flex; align-items: center; gap: 5px; text-decoration: none; color: #cbd5e1; }
     .contact-item:hover { color: #eab308; }
     .wa-btn { background-color: #22c55e; color: #000 !important; font-weight: bold; padding: 5px 12px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .profile-btn { background-color: #1e293b; color: #eab308; border: 1px solid #eab308; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
+    .profile-btn:hover { background-color: #334155; }
     .logout-btn { background-color: #334155; color: #f87171; border: 1px solid #475569; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
     .logout-btn:hover { background-color: #475569; }
     .filters { background-color: #222730; padding: 10px 20px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #334155; }
@@ -91,11 +103,34 @@
       <img src="logo.jpg" alt="Logo" onerror="this.style.display='none'">
       <h2>SINFRON WEB</h2>
       <p>Acceso exclusivo para clientes y talleres</p>
-      <input type="text" id="loginUser" class="login-input" placeholder="Usuario" required autocomplete="username">
+      <input type="text" id="loginUser" class="login-input" placeholder="CUIT (sin guiones) o Email" required autocomplete="username">
       <input type="password" id="loginPass" class="login-input" placeholder="Contraseña" required autocomplete="current-password">
       <button type="submit" class="login-btn" id="loginBtn">Ingresar al Catálogo</button>
       <div class="login-error" id="loginError"></div>
     </form>
+  </div>
+
+  <div class="profile-modal" id="profileModal" onclick="if(event.target.id==='profileModal') closeProfile()">
+    <div class="profile-card">
+      <button onclick="closeProfile()" style="position:absolute; top:14px; right:16px; background:none; border:none; color:#94a3b8; font-size:1.2rem; cursor:pointer;">&#10006;</button>
+      <h3>👤 Mi Perfil de Cliente</h3>
+      <div class="prof-field"><label>N° de Cliente</label><input type="text" id="profNro" readonly></div>
+      <div class="prof-field"><label>CUIT</label><input type="text" id="profCuit" readonly></div>
+      <div class="prof-field"><label>Razón Social / Taller</label><input type="text" id="profRazon" readonly></div>
+      <div class="prof-field"><label>Dirección</label><input type="text" id="profDir" placeholder="Ingresá tu dirección"></div>
+      <div class="prof-field"><label>Teléfono / WhatsApp</label><input type="text" id="profTel" placeholder="Ingresá tu teléfono"></div>
+      <div class="prof-field"><label>Email de Contacto (habilita ingreso por mail)</label><input type="text" id="profEmail" placeholder="tuemail@ejemplo.com"></div>
+      <button class="action-btn" style="width:100%; margin-top:6px;" onclick="saveProfileData()">Guardar Datos de Contacto</button>
+      <div class="prof-msg" id="profDataMsg"></div>
+
+      <div class="prof-section">
+        <h3 style="font-size:1.05rem; border:none; margin-bottom:8px;">🔑 Cambiar Contraseña</h3>
+        <div class="prof-field"><label>Nueva Contraseña (mínimo 6 caracteres)</label><input type="password" id="newPass1" placeholder="Nueva contraseña"></div>
+        <div class="prof-field"><label>Repetir Nueva Contraseña</label><input type="password" id="newPass2" placeholder="Repetir contraseña"></div>
+        <button class="action-btn" style="width:100%; background:#38bdf8;" onclick="changePassword()">Actualizar Contraseña</button>
+        <div class="prof-msg" id="profPassMsg"></div>
+      </div>
+    </div>
   </div>
 
   <header>
@@ -110,6 +145,7 @@
       <span class="contact-item">📍 Boqueron 1367, Lomas de Zamora</span>
       <a href="mailto:accsinfron@gmail.com" class="contact-item">✉️ accsinfron@gmail.com</a>
       <a href="#" id="waLink" class="wa-btn">💬 WhatsApp</a>
+      <button class="profile-btn" id="openProfileBtn" onclick="openProfile()">👤 Mi Perfil</button>
       <button class="logout-btn" id="logoutBtn">Salir</button>
     </div>
   </header>
@@ -183,6 +219,7 @@
 
     let allProducts = [];
     let selectedProduct = null;
+    let currentUser = null;
     const MAX_ROWS = 150;
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -193,18 +230,28 @@
       btn.disabled = true;
       btn.textContent = 'Verificando...';
 
-      let userVal = document.getElementById('loginUser').value.trim().toLowerCase();
-      if (!userVal.includes('@')) userVal += '@sinfron.local';
-      const passVal = document.getElementById('loginPass').value;
+      let rawInput = document.getElementById('loginUser').value.trim().toLowerCase().replace(/-/g, '');
+      let authEmail = rawInput;
 
-      const { error } = await sb.auth.signInWithPassword({ email: userVal, password: passVal });
+      if (!rawInput.includes('@')) {
+        authEmail = rawInput + '@sinfron.local';
+      } else {
+        // Si ingresó con email real, busca si está asociado a un CUIT en perfiles
+        const { data: resolvedEmail } = await sb.rpc('buscar_login_por_email', { correo_input: rawInput });
+        if (resolvedEmail) authEmail = resolvedEmail;
+      }
+
+      const passVal = document.getElementById('loginPass').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email: authEmail, password: passVal });
       btn.disabled = false;
       btn.textContent = 'Ingresar al Catálogo';
 
       if (error) {
-        errEl.textContent = 'Usuario o contraseña incorrectos.';
+        errEl.textContent = 'CUIT/Email o contraseña incorrectos.';
       } else {
+        currentUser = data.user;
         document.getElementById('loginOverlay').style.display = 'none';
+        loadUserProfile();
         loadDataFromSupabase();
       }
     });
@@ -217,8 +264,64 @@
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
       if (session) {
+        currentUser = session.user;
         document.getElementById('loginOverlay').style.display = 'none';
+        loadUserProfile();
         loadDataFromSupabase();
+      }
+    }
+
+    async function loadUserProfile() {
+      if (!currentUser) return;
+      const defaultCuit = currentUser.email.endsWith('@sinfron.local') ? currentUser.email.replace('@sinfron.local', '') : '';
+      const { data } = await sb.from('perfiles').select('*').eq('user_id', currentUser.id).maybeSingle();
+
+      document.getElementById('profNro').value = (data && data.nro_cliente) ? data.nro_cliente : 'Sin asignar';
+      document.getElementById('profCuit').value = (data && data.cuit) ? data.cuit : defaultCuit;
+      document.getElementById('profRazon').value = (data && data.razon_social) ? data.razon_social : 'Cliente Registrado';
+      document.getElementById('profDir').value = (data && data.direccion) ? data.direccion : '';
+      document.getElementById('profTel').value = (data && data.telefono) ? data.telefono : '';
+      document.getElementById('profEmail').value = (data && data.email_contacto) ? data.email_contacto : (defaultCuit ? '' : currentUser.email);
+
+      const labelBtn = (data && data.razon_social) ? data.razon_social : (defaultCuit || currentUser.email);
+      document.getElementById('openProfileBtn').textContent = '👤 ' + labelBtn;
+    }
+
+    function openProfile() {
+      document.getElementById('profDataMsg').textContent = '';
+      document.getElementById('profPassMsg').textContent = '';
+      document.getElementById('profileModal').classList.add('open');
+    }
+    function closeProfile() { document.getElementById('profileModal').classList.remove('open'); }
+
+    async function saveProfileData() {
+      const msgEl = document.getElementById('profDataMsg');
+      msgEl.style.color = '#94a3b8'; msgEl.textContent = 'Guardando...';
+      const payload = {
+        user_id: currentUser.id,
+        cuit: document.getElementById('profCuit').value.trim(),
+        direccion: document.getElementById('profDir').value.trim(),
+        telefono: document.getElementById('profTel').value.trim(),
+        email_contacto: document.getElementById('profEmail').value.trim().toLowerCase()
+      };
+      const { error } = await sb.from('perfiles').upsert(payload);
+      if (error) { msgEl.style.color = '#f87171'; msgEl.textContent = 'Error: ' + error.message; }
+      else { msgEl.style.color = '#4ade80'; msgEl.textContent = '✅ Datos actualizados correctamente.'; }
+    }
+
+    async function changePassword() {
+      const p1 = document.getElementById('newPass1').value;
+      const p2 = document.getElementById('newPass2').value;
+      const msgEl = document.getElementById('profPassMsg');
+      if (p1.length < 6) { msgEl.style.color = '#f87171'; msgEl.textContent = 'La contraseña debe tener al menos 6 caracteres.'; return; }
+      if (p1 !== p2) { msgEl.style.color = '#f87171'; msgEl.textContent = 'Las contraseñas no coinciden.'; return; }
+
+      msgEl.style.color = '#94a3b8'; msgEl.textContent = 'Actualizando contraseña...';
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) { msgEl.style.color = '#f87171'; msgEl.textContent = 'Error: ' + error.message; }
+      else {
+        msgEl.style.color = '#4ade80'; msgEl.textContent = '✅ Contraseña cambiada con éxito.';
+        document.getElementById('newPass1').value = ''; document.getElementById('newPass2').value = '';
       }
     }
 
@@ -246,21 +349,13 @@
       }
 
       const first = await sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos,estado').range(0, step - 1);
-      if (first.error) {
-        statusEl.textContent = 'Error al cargar datos: ' + first.error.message;
-        return;
-      }
+      if (first.error) { statusEl.textContent = 'Error al cargar datos: ' + first.error.message; return; }
       if (first.data && first.data.length > 0) {
-        processBatch(first.data);
-        populateRubros();
-        populateMarcas();
-        applyFilters();
+        processBatch(first.data); populateRubros(); populateMarcas(); applyFilters();
         statusEl.textContent = 'Cargando resto en segundo plano (' + allProducts.length.toLocaleString('es-AR') + ')...';
       }
 
-      let offset = step;
-      let keepGoing = first.data && first.data.length === step;
-
+      let offset = step, keepGoing = first.data && first.data.length === step;
       while (keepGoing) {
         const promises = [];
         for (let i = 0; i < 5; i++) {
@@ -269,21 +364,15 @@
         }
         const results = await Promise.all(promises);
         keepGoing = false;
-
         for (const res of results) {
-          if (res.data && res.data.length > 0) {
-            processBatch(res.data);
-            if (res.data.length === step) keepGoing = true;
-          }
+          if (res.data && res.data.length > 0) { processBatch(res.data); if (res.data.length === step) keepGoing = true; }
         }
         offset += 5 * step;
         statusEl.textContent = 'Cargando: ' + allProducts.length.toLocaleString('es-AR') + ' artículos...';
       }
 
       statusEl.textContent = 'Base activa: ' + allProducts.length.toLocaleString('es-AR') + ' artículos';
-      populateRubros();
-      populateMarcas();
-      applyFilters();
+      populateRubros(); populateMarcas(); applyFilters();
     }
     function formatMoney(num) { return '$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function getEffectivePrice(basePrice) { return document.getElementById('includeIva').checked ? basePrice * 1.21 : basePrice; }
@@ -331,18 +420,12 @@
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
       const select = document.getElementById('rubroSelect');
       select.innerHTML = '<option value="">Todos los Rubros</option>';
-
-      const hasNov = allProducts.some(p => p.estado === 'N' || p.estado === 'I');
-      if (hasNov) {
+      if (allProducts.some(p => p.estado === 'N' || p.estado === 'I')) {
         const optNov = document.createElement('option');
-        optNov.value = '__NOVEDADES__';
-        optNov.textContent = '★ NOVEDADES E INGRESOS';
-        optNov.style.backgroundColor = '#fef08a';
-        optNov.style.color = '#991b1b';
-        optNov.style.fontWeight = 'bold';
+        optNov.value = '__NOVEDADES__'; optNov.textContent = '★ NOVEDADES E INGRESOS';
+        optNov.style.backgroundColor = '#fef08a'; optNov.style.color = '#991b1b'; optNov.style.fontWeight = 'bold';
         select.appendChild(optNov);
       }
-
       rubros.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; select.appendChild(o); });
       if (currentVal) select.value = currentVal;
     }
