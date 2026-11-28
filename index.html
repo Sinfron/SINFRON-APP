@@ -6,6 +6,7 @@
   <title>Sinfron Web</title>
   <script>
     document.write('<scr' + 'ipt src="https://cdn.jsdelivr.' + 'net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="https://cdn.sheetjs.' + 'com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></scr' + 'ipt>');
   </script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -94,7 +95,7 @@
     .calc-val.cost { color: #38bdf8; }
     .calc-val.sell { color: #4ade80; font-size: 1.1rem; border-color: #22c55e; }
     .calc-input { width: 68px !important; text-align: right; font-weight: bold; padding: 4px 6px !important; }
-    .calc-right { font-size: 0.8rem; color: #94a3b8; text-align: right; }
+    .calc-right { font-size: 0.8rem; color: #94a3b8; text-align: right; display: flex; align-items: center; gap: 12px; }
     .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
     .lightbox.open { display: flex; }
     .lightbox-img-wrap { position: relative; max-width: 90vw; max-height: 82vh; background: #fff; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
@@ -149,13 +150,25 @@
       <h3>🛒 Mi Pedido Actual</h3>
       <div id="cartItemsList" style="max-height: 45vh; overflow-y: auto; margin-bottom: 12px;"></div>
       <div id="cartTotalBox" style="text-align: right; font-size: 1.15rem; font-weight: bold; color: #4ade80; margin-bottom: 12px;"></div>
-      <div class="prof-field"><label>Observaciones (Transporte / Retira / Aclaraciones)</label><input type="text" id="cartObsInput" placeholder="Ej: Enviar por logística / Retiro mañana"></div>
+      <div class="prof-field"><label>Observaciones (Transporte / Retira / Aclaraciones)</label><input type="text" id="cartObsInput"></div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
         <button class="action-btn" style="flex:1; background:#22c55e;" onclick="sendCartWhatsApp()">📲 Enviar por WhatsApp</button>
         <button class="action-btn" style="background:#38bdf8;" onclick="copyCartText()">📋 Copiar Lista</button>
         <button class="logout-btn" onclick="clearCart()">Vaciar</button>
       </div>
       <div class="prof-msg" id="cartMsg"></div>
+    </div>
+  </div>
+
+  <div class="profile-modal" id="exportModal" onclick="if(event.target.id==='exportModal') closeExportModal()">
+    <div class="profile-card" style="max-width: 400px; text-align: center;">
+      <button onclick="closeExportModal()" style="position:absolute; top:14px; right:16px; background:none; border:none; color:#94a3b8; font-size:1.2rem; cursor:pointer;">&#10006;</button>
+      <h3>📊 Exportar a Excel (.xlsx)</h3>
+      <p style="color:#94a3b8; font-size:0.9rem; margin-bottom:16px;">Se incluirán los cálculos actuales de IVA, Descuento y Margen.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="action-btn" style="padding:10px;" onclick="exportToExcel(true)">🔍 Exportar solo filtros actuales (<span id="expFilteredCount">0</span>)</button>
+        <button class="action-btn" style="padding:10px; background:#38bdf8;" onclick="exportToExcel(false)">📦 Exportar TODO el catálogo (<span id="expAllCount">0</span>)</button>
+      </div>
     </div>
   </div>
 
@@ -231,8 +244,11 @@
       </div>
     </div>
     <div class="calc-right">
-      <div id="ivaNote">Los precios no incluyen IVA</div>
-      <div id="countText">0 artículos encontrados</div>
+      <div>
+        <div id="ivaNote">Los precios no incluyen IVA</div>
+        <div id="countText">0 artículos encontrados</div>
+      </div>
+      <button class="action-btn" style="background:#16a34a; color:#fff;" onclick="openExportModal()">📊 Excel</button>
     </div>
   </div>
 
@@ -249,6 +265,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let allProducts = [];
+    let lastFilteredProducts = [];
     let selectedProduct = null;
     let currentUser = null;
     const MAX_ROWS = 150;
@@ -513,6 +530,7 @@
         }
         return true;
       });
+      lastFilteredProducts = matches;
       document.getElementById('countText').textContent = matches.length.toLocaleString('es-AR') + " artículos encontrados";
       renderTable(matches.slice(0, MAX_ROWS));
     }
@@ -691,6 +709,53 @@
       if (!cartItems.length) return;
       navigator.clipboard.writeText(buildCartMessage());
       const m = document.getElementById('cartMsg'); m.style.color = '#4ade80'; m.textContent = '✅ Pedido copiado al portapapeles. Ya podés pegarlo donde quieras.';
+    }
+
+    // Exportador a Excel (.xlsx)
+    function openExportModal() {
+      document.getElementById('expFilteredCount').textContent = lastFilteredProducts.length.toLocaleString('es-AR');
+      document.getElementById('expAllCount').textContent = allProducts.length.toLocaleString('es-AR');
+      document.getElementById('exportModal').classList.add('open');
+    }
+    function closeExportModal() { document.getElementById('exportModal').classList.remove('open'); }
+
+    function exportToExcel(onlyFiltered) {
+      const source = onlyFiltered ? lastFilteredProducts : allProducts;
+      if (!source || source.length === 0) return;
+
+      const dto = parseFloat(document.getElementById('dtoInput').value) || 0;
+      const margen = parseFloat(document.getElementById('margenInput').value) || 0;
+      const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+      const rows = source.map(p => {
+        const lista = getEffectivePrice(p.precioNum);
+        const costo = lista * (1 - dto / 100);
+        const venta = costo * (1 + margen / 100);
+        let estadoTxt = '';
+        if (p.estado === 'N') estadoTxt = 'NUEVO';
+        else if (p.estado === 'I') estadoTxt = 'REINGRESO';
+
+        return {
+          'Código': p.codigo,
+          'Descripción': p.nombre,
+          'Precio Lista': round2(lista),
+          'Descuento %': dto,
+          'Costo Neto': round2(costo),
+          'Margen %': margen,
+          'Precio Venta': round2(venta),
+          'Estado': estadoTxt
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = [{ wch: 15 }, { wch: 48 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 11 }, { wch: 14 }, { wch: 12 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Catalogo');
+
+      const fecha = new Date().toISOString().slice(0, 10);
+      const sufijo = onlyFiltered ? 'Filtrado' : 'Completo';
+      XLSX.writeFile(wb, `Sinfron_${sufijo}_${fecha}.xlsx`);
+      closeExportModal();
     }
 
     document.addEventListener('keydown', (e) => {
