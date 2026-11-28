@@ -55,6 +55,18 @@
     .calc-val.sell { color: #4ade80; font-size: 1.1rem; border-color: #22c55e; }
     .calc-input { width: 68px !important; text-align: right; font-weight: bold; padding: 4px 6px !important; }
     .calc-right { font-size: 0.8rem; color: #94a3b8; text-align: right; }
+    .image-box img { cursor: zoom-in; }
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
+    .lightbox.open { display: flex; }
+    .lightbox-img-wrap { position: relative; max-width: 90vw; max-height: 82vh; background: #fff; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .lightbox-img-wrap img { max-width: 85vw; max-height: 78vh; object-fit: contain; }
+    .lb-close { position: fixed; top: 18px; right: 24px; background: #eab308; color: #000; border: none; border-radius: 50%; width: 38px; height: 38px; font-size: 20px; font-weight: bold; cursor: pointer; z-index: 10001; }
+    .lb-nav { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 50%; width: 46px; height: 46px; font-size: 22px; cursor: pointer; z-index: 10001; }
+    .lb-nav:hover { background: #eab308; color: #000; }
+    .lb-prev { left: 20px; }
+    .lb-next { right: 20px; }
+    .lb-caption { color: #e2e8f0; margin-top: 12px; font-size: 0.95rem; text-align: center; }
+
   </style>
 </head>
 <body>
@@ -114,6 +126,16 @@
       <div id="countText">0 artículos encontrados</div>
     </div>
   </div>
+    <div class="lightbox" id="lightboxModal" onclick="closeLightbox(event)">
+    <button class="lb-close" onclick="closeLightbox(event, true)" title="Cerrar (Esc)">&#10006;</button>
+    <button class="lb-nav lb-prev" id="lbPrevBtn" onclick="changeLightboxImg(-1, event)">&#9664;</button>
+    <div class="lightbox-img-wrap" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="Vista ampliada">
+    </div>
+    <button class="lb-nav lb-next" id="lbNextBtn" onclick="changeLightboxImg(1, event)">&#9654;</button>
+    <div class="lb-caption" id="lightboxCaption"></div>
+  </div>
+
   <script>
     const DOC_ID = "1EzRuvpNoRhiumVqVRZQp1W7v9nK74h5_B-2Y1giQq_M";
     let allProducts = [];
@@ -246,24 +268,44 @@
     }
 
     function populateMarcas() {
+      const selectedRubro = document.getElementById('rubroSelect').value;
+      const selectedSubrubro = document.getElementById('subrubroSelect').value;
       const marcasSet = new Set();
-      allProducts.forEach(p => p.vehiculos.forEach(v => { if (v.marca) marcasSet.add(v.marca); }));
+
+      allProducts.forEach(p => {
+        if (selectedRubro && p.rubro !== selectedRubro) return;
+        if (selectedSubrubro && p.subrubro !== selectedSubrubro) return;
+        p.vehiculos.forEach(v => { if (v.marca) marcasSet.add(v.marca); });
+      });
+
       const select = document.getElementById('marcaSelect');
       select.innerHTML = '<option value="">Todas las Marcas</option>';
-      [...marcasSet].sort().forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; select.appendChild(o); });
+      [...marcasSet].sort().forEach(m => {
+        const o = document.createElement('option');
+        o.value = m; o.textContent = m; select.appendChild(o);
+      });
     }
 
     function updateModelos() {
+      const selectedRubro = document.getElementById('rubroSelect').value;
+      const selectedSubrubro = document.getElementById('subrubroSelect').value;
       const selectedMarca = document.getElementById('marcaSelect').value;
       const modSelect = document.getElementById('modeloSelect');
       modSelect.innerHTML = '<option value="">Todos los Modelos</option>';
       const modelosSet = new Set();
+
       allProducts.forEach(p => {
+        if (selectedRubro && p.rubro !== selectedRubro) return;
+        if (selectedSubrubro && p.subrubro !== selectedSubrubro) return;
         p.vehiculos.forEach(v => {
           if ((!selectedMarca || v.marca === selectedMarca) && v.modelo) modelosSet.add(v.modelo);
         });
       });
-      [...modelosSet].sort().forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; modSelect.appendChild(o); });
+
+      [...modelosSet].sort().forEach(m => {
+        const o = document.createElement('option');
+        o.value = m; o.textContent = m; modSelect.appendChild(o);
+      });
     }
 
     function applyFilters() {
@@ -374,9 +416,49 @@
       if (currentGallery.length === 0) { imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>'; return; }
       const img = document.createElement('img');
       img.src = currentGallery[currentImgIndex];
+      img.title = 'Hacé clic para ampliar';
+      img.onclick = () => openLightbox();
       imageBox.innerHTML = ''; imageBox.style.position = 'relative'; imageBox.appendChild(img);
       if (currentGallery.length > 1) addGalleryControls(imageBox);
     }
+
+    function openLightbox() {
+      if (currentGallery.length === 0) return;
+      document.getElementById('lightboxModal').classList.add('open');
+      updateLightboxView();
+    }
+
+    function updateLightboxView() {
+      document.getElementById('lightboxImg').src = currentGallery[currentImgIndex];
+      const hasMultiple = currentGallery.length > 1;
+      document.getElementById('lbPrevBtn').style.display = hasMultiple ? 'block' : 'none';
+      document.getElementById('lbNextBtn').style.display = hasMultiple ? 'block' : 'none';
+      const title = selectedProduct ? (selectedProduct.codigo + ' - ' + selectedProduct.nombre) : '';
+      const counter = hasMultiple ? ' (' + (currentImgIndex + 1) + ' / ' + currentGallery.length + ')' : '';
+      document.getElementById('lightboxCaption').textContent = title + counter;
+    }
+
+    function changeLightboxImg(step, event) {
+      if (event) event.stopPropagation();
+      currentImgIndex = (currentImgIndex + step + currentGallery.length) % currentGallery.length;
+      updateLightboxView();
+      renderGalleryImage();
+    }
+
+    function closeLightbox(event, force) {
+      if (force || (event && event.target.id === 'lightboxModal')) {
+        document.getElementById('lightboxModal').classList.remove('open');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightboxModal');
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox(null, true);
+      if (e.key === 'ArrowLeft' && currentGallery.length > 1) changeLightboxImg(-1);
+      if (e.key === 'ArrowRight' && currentGallery.length > 1) changeLightboxImg(1);
+    });
+
 
     function addGalleryControls(container) {
       const btnStyle = 'position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; font-weight:bold; font-size:16px; padding:0; z-index:5;';
@@ -422,8 +504,17 @@
       updateCalculator();
     });
 
-    document.getElementById('rubroSelect').addEventListener('change', () => { updateSubrubros(); applyFilters(); });
-    document.getElementById('subrubroSelect').addEventListener('change', applyFilters);
+    document.getElementById('rubroSelect').addEventListener('change', () => {
+      updateSubrubros();
+      populateMarcas();
+      updateModelos();
+      applyFilters();
+    });
+    document.getElementById('subrubroSelect').addEventListener('change', () => {
+      populateMarcas();
+      updateModelos();
+      applyFilters();
+    });
     document.getElementById('marcaSelect').addEventListener('change', () => { updateModelos(); applyFilters(); });
     document.getElementById('modeloSelect').addEventListener('change', applyFilters);
     document.getElementById('anioInput').addEventListener('input', applyFilters);
