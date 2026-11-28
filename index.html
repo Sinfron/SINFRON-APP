@@ -521,6 +521,33 @@
     document.getElementById('includeUniversal').addEventListener('change', applyFilters);
     document.getElementById('hideZeroPrice').addEventListener('change', applyFilters);
     document.getElementById('searchInput').addEventListener('input', applyFilters);
+        // Navegación con flechas Arriba y Abajo del teclado por la tabla
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightboxModal');
+      if (modal && modal.classList.contains('open')) return; // Si está abierta la foto grande, no mueve la tabla
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+
+      // Si el usuario está parado en un desplegable (select) o input numérico, dejamos su comportamiento normal
+      const tag = document.activeElement.tagName;
+      if (tag === 'SELECT' || tag === 'INPUT' && document.activeElement.type === 'number') return;
+
+      const rows = Array.from(document.querySelectorAll('#tableBody tr'));
+      if (rows.length === 0) return;
+
+      e.preventDefault(); // Evita que toda la página salte brusco
+      let currentIndex = rows.findIndex(r => r.classList.contains('selected'));
+
+      if (e.key === 'ArrowDown') {
+        currentIndex = (currentIndex < rows.length - 1) ? currentIndex + 1 : 0;
+      } else {
+        currentIndex = (currentIndex > 0) ? currentIndex - 1 : rows.length - 1;
+      }
+
+      const targetRow = rows[currentIndex];
+      targetRow.click(); // Selecciona el artículo, carga su foto y actualiza precios
+      targetRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // Mantiene la fila visible
+    });
+
     loadData();
   </script>
 </body>
