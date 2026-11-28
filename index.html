@@ -8,7 +8,14 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background-color: #1a1e24; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
     header { background-color: #111418; padding: 10px 20px; border-bottom: 2px solid #eab308; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; }
+    .brand-area { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { height: 42px; width: auto; object-fit: contain; border-radius: 4px; }
     .brand { font-size: 1.35rem; font-weight: 800; color: #eab308; letter-spacing: 1px; }
+    .contact-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.85rem; color: #cbd5e1; }
+    .contact-item { display: flex; align-items: center; gap: 5px; text-decoration: none; color: #cbd5e1; }
+    .contact-item:hover { color: #eab308; }
+    .wa-btn { background-color: #22c55e; color: #000 !important; font-weight: bold; padding: 5px 12px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background 0.2s; }
+    .wa-btn:hover { background-color: #16a34a; }
     .stats { font-size: 0.85rem; color: #94a3b8; }
     .filters { background-color: #222730; padding: 10px 20px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #334155; }
     .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -71,8 +78,19 @@
 </head>
 <body>
   <header>
-    <div class="brand">SINFRON WEB</div>
-    <div class="stats" id="statusText">Cargando base de datos...</div>
+    <div class="brand-area">
+      <img src="logo.png" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
+      <div>
+        <div class="brand">SINFRON WEB</div>
+        <div class="stats" id="statusText">Cargando base de datos...</div>
+      </div>
+    </div>
+
+    <div class="contact-bar">
+      <span class="contact-item">📍 Av. Hipólito Yrigoyen 1234, Lomas de Zamora</span>
+      <a href="mailto:ventas@tudominio.com" class="contact-item">✉️ ventas@tudominio.com</a>
+      <a href="#" id="waLink" target="_blank" class="wa-btn">💬 WhatsApp</a>
+    </div>
   </header>
   <div class="filters">
     <div class="filter-row">
@@ -548,6 +566,16 @@
       targetRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // Mantiene la fila visible
     });
 
+        // Botón de WhatsApp dinámico (incluye el código del repuesto seleccionado si hay uno)
+    const WHATSAPP_NUM = "54911124005409";
+    document.getElementById('waLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      let msg = "Hola! Te consulto desde el catálogo web SINFRON WEB.";
+      if (selectedProduct) {
+        msg = `Hola! Te consulto por el artículo *${selectedProduct.codigo}* (${selectedProduct.nombre}).`;
+      }
+      window.open("https://wa.me" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
+    });
     loadData();
   </script>
 </body>
