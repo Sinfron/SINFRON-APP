@@ -125,6 +125,7 @@
 
       <div class="prof-section">
         <h3 style="font-size:1.05rem; border:none; margin-bottom:8px;">🔑 Cambiar Contraseña</h3>
+        <div class="prof-field"><label>Contraseña Actual</label><input type="password" id="currPass" placeholder="Tu contraseña actual"></div>
         <div class="prof-field"><label>Nueva Contraseña (mínimo 6 caracteres)</label><input type="password" id="newPass1" placeholder="Nueva contraseña"></div>
         <div class="prof-field"><label>Repetir Nueva Contraseña</label><input type="password" id="newPass2" placeholder="Repetir contraseña"></div>
         <button class="action-btn" style="width:100%; background:#38bdf8;" onclick="changePassword()">Actualizar Contraseña</button>
@@ -310,18 +311,33 @@
     }
 
     async function changePassword() {
+      const currPass = document.getElementById('currPass').value;
       const p1 = document.getElementById('newPass1').value;
       const p2 = document.getElementById('newPass2').value;
       const msgEl = document.getElementById('profPassMsg');
-      if (p1.length < 6) { msgEl.style.color = '#f87171'; msgEl.textContent = 'La contraseña debe tener al menos 6 caracteres.'; return; }
-      if (p1 !== p2) { msgEl.style.color = '#f87171'; msgEl.textContent = 'Las contraseñas no coinciden.'; return; }
 
-      msgEl.style.color = '#94a3b8'; msgEl.textContent = 'Actualizando contraseña...';
+      if (!currPass) { msgEl.style.color = '#f87171'; msgEl.textContent = 'Ingresá tu contraseña actual para confirmar.'; return; }
+      if (p1.length < 6) { msgEl.style.color = '#f87171'; msgEl.textContent = 'La nueva contraseña debe tener al menos 6 caracteres.'; return; }
+      if (p1 !== p2) { msgEl.style.color = '#f87171'; msgEl.textContent = 'Las contraseñas nuevas no coinciden.'; return; }
+
+      msgEl.style.color = '#94a3b8'; msgEl.textContent = 'Verificando contraseña actual...';
+
+      // Verifica que la contraseña actual sea válida antes de permitir el cambio
+      const { error: authErr } = await sb.auth.signInWithPassword({ email: currentUser.email, password: currPass });
+      if (authErr) {
+        msgEl.style.color = '#f87171';
+        msgEl.textContent = 'La contraseña actual es incorrecta.';
+        return;
+      }
+
+      msgEl.textContent = 'Actualizando contraseña...';
       const { error } = await sb.auth.updateUser({ password: p1 });
       if (error) { msgEl.style.color = '#f87171'; msgEl.textContent = 'Error: ' + error.message; }
       else {
         msgEl.style.color = '#4ade80'; msgEl.textContent = '✅ Contraseña cambiada con éxito.';
-        document.getElementById('newPass1').value = ''; document.getElementById('newPass2').value = '';
+        document.getElementById('currPass').value = '';
+        document.getElementById('newPass1').value = '';
+        document.getElementById('newPass2').value = '';
       }
     }
 
