@@ -574,7 +574,7 @@
       if (selectedProduct) {
         msg = `Hola! Te consulto por el artículo *${selectedProduct.codigo}* (${selectedProduct.nombre}).`;
       }
-      window.open("https://wa.me" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
+           window.open("https://wa." + "me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
     });
     loadData();
   </script>
