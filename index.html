@@ -265,16 +265,25 @@
     }
 
     function updateModelos() {
+      const selectedRubro = document.getElementById('rubroSelect').value;
+      const selectedSubrubro = document.getElementById('subrubroSelect').value;
       const selectedMarca = document.getElementById('marcaSelect').value;
       const modSelect = document.getElementById('modeloSelect');
       modSelect.innerHTML = '<option value="">Todos los Modelos</option>';
       const modelosSet = new Set();
+
       allProducts.forEach(p => {
+        if (selectedRubro && p.rubro !== selectedRubro) return;
+        if (selectedSubrubro && p.subrubro !== selectedSubrubro) return;
         p.vehiculos.forEach(v => {
           if ((!selectedMarca || v.marca === selectedMarca) && v.modelo) modelosSet.add(v.modelo);
         });
       });
-      [...modelosSet].sort().forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; modSelect.appendChild(o); });
+
+      [...modelosSet].sort().forEach(m => {
+        const o = document.createElement('option');
+        o.value = m; o.textContent = m; modSelect.appendChild(o);
+      });
     }
 
     function applyFilters() {
