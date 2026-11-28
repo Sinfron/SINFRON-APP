@@ -51,6 +51,8 @@
     tbody tr.selected { background-color: #fde047; font-weight: 600; }
     .code-cell { font-family: monospace; font-weight: bold; color: #0369a1; white-space: nowrap; }
     .price-cell { font-weight: bold; white-space: nowrap; }
+    .badge-nuevo { background-color: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; letter-spacing: 0.5px; display: inline-block; vertical-align: middle; }
+    .badge-reingreso { background-color: #0284c7; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; letter-spacing: 0.5px; display: inline-block; vertical-align: middle; }
     .preview-panel { width: 340px; background-color: #111418; border-left: 1px solid #334155; padding: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
     .image-box { width: 100%; height: 210px; background-color: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; color: #64748b; padding: 8px; flex-shrink: 0; }
     .image-box img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
@@ -235,15 +237,15 @@
           const subrubro = (row.subrubro || '').trim();
           const imagen = (row.imagen || '').trim();
           const vehiculos = parseVehicles((row.vehiculos || '').trim());
+          const estado = (row.estado || '').trim().toUpperCase();
           const precioRaw = (row.precio || '0').toString().trim();
           let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.')) || 0;
           const vehSearchText = vehiculos.map(v => `${v.marca} ${v.modelo} ${v.spec}`).join(' ').toLowerCase();
-          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen, vehiculos, vehSearchText });
+          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen, vehiculos, vehSearchText, estado });
         });
       }
 
-      // 1. Descarga el primer bloque de 1.000 y muestra la tabla AL INSTANTE
-      const first = await sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos').range(0, step - 1);
+      const first = await sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos,estado').range(0, step - 1);
       if (first.error) {
         statusEl.textContent = 'Error al cargar datos: ' + first.error.message;
         return;
@@ -256,7 +258,6 @@
         statusEl.textContent = 'Cargando resto en segundo plano (' + allProducts.length.toLocaleString('es-AR') + ')...';
       }
 
-      // 2. Descarga el resto en tandas paralelas de a 5 bloques simultáneos
       let offset = step;
       let keepGoing = first.data && first.data.length === step;
 
@@ -264,7 +265,7 @@
         const promises = [];
         for (let i = 0; i < 5; i++) {
           const start = offset + i * step;
-          promises.push(sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos').range(start, start + step - 1));
+          promises.push(sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos,estado').range(start, start + step - 1));
         }
         const results = await Promise.all(promises);
         keepGoing = false;
@@ -279,13 +280,11 @@
         statusEl.textContent = 'Cargando: ' + allProducts.length.toLocaleString('es-AR') + ' artículos...';
       }
 
-      // 3. Actualiza desplegables y conteo final con la base 100% completa
       statusEl.textContent = 'Base activa: ' + allProducts.length.toLocaleString('es-AR') + ' artículos';
       populateRubros();
       populateMarcas();
       applyFilters();
     }
-
     function formatMoney(num) { return '$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function getEffectivePrice(basePrice) { return document.getElementById('includeIva').checked ? basePrice * 1.21 : basePrice; }
 
@@ -321,31 +320,51 @@
       }).filter(Boolean);
     }
 
+    function matchRubroFilter(p, rubroVal) {
+      if (!rubroVal) return true;
+      if (rubroVal === '__NOVEDADES__') return (p.estado === 'N' || p.estado === 'I');
+      return p.rubro === rubroVal;
+    }
+
     function populateRubros() {
+      const currentVal = document.getElementById('rubroSelect').value;
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
       const select = document.getElementById('rubroSelect');
       select.innerHTML = '<option value="">Todos los Rubros</option>';
+
+      const hasNov = allProducts.some(p => p.estado === 'N' || p.estado === 'I');
+      if (hasNov) {
+        const optNov = document.createElement('option');
+        optNov.value = '__NOVEDADES__';
+        optNov.textContent = '★ NOVEDADES E INGRESOS';
+        optNov.style.backgroundColor = '#fef08a';
+        optNov.style.color = '#991b1b';
+        optNov.style.fontWeight = 'bold';
+        select.appendChild(optNov);
+      }
+
       rubros.forEach(r => { const o = document.createElement('option'); o.value = r; o.textContent = r; select.appendChild(o); });
+      if (currentVal) select.value = currentVal;
     }
 
     function updateSubrubros() {
       const selected = document.getElementById('rubroSelect').value;
       const subSelect = document.getElementById('subrubroSelect');
       subSelect.innerHTML = '<option value="">Todos los Subrubros</option>';
-      const filtered = selected ? allProducts.filter(p => p.rubro === selected) : allProducts;
+      const filtered = selected ? allProducts.filter(p => matchRubroFilter(p, selected)) : allProducts;
       [...new Set(filtered.map(p => p.subrubro).filter(Boolean))].sort().forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; subSelect.appendChild(o); });
     }
 
     function populateMarcas() {
       const r = document.getElementById('rubroSelect').value, s = document.getElementById('subrubroSelect').value, set = new Set();
-      allProducts.forEach(p => { if ((!r || p.rubro === r) && (!s || p.subrubro === s)) p.vehiculos.forEach(v => { if (v.marca) set.add(v.marca); }); });
+      allProducts.forEach(p => { if (matchRubroFilter(p, r) && (!s || p.subrubro === s)) p.vehiculos.forEach(v => { if (v.marca) set.add(v.marca); }); });
       const select = document.getElementById('marcaSelect'); select.innerHTML = '<option value="">Todas las Marcas</option>';
       [...set].sort().forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; select.appendChild(o); });
     }
 
     function updateModelos() {
       const r = document.getElementById('rubroSelect').value, s = document.getElementById('subrubroSelect').value, m = document.getElementById('marcaSelect').value, set = new Set();
-      allProducts.forEach(p => { if ((!r || p.rubro === r) && (!s || p.subrubro === s)) p.vehiculos.forEach(v => { if ((!m || v.marca === m) && v.modelo) set.add(v.modelo); }); });
+      allProducts.forEach(p => { if (matchRubroFilter(p, r) && (!s || p.subrubro === s)) p.vehiculos.forEach(v => { if ((!m || v.marca === m) && v.modelo) set.add(v.modelo); }); });
       const select = document.getElementById('modeloSelect'); select.innerHTML = '<option value="">Todos los Modelos</option>';
       [...set].sort().forEach(mod => { const o = document.createElement('option'); o.value = mod; o.textContent = mod; select.appendChild(o); });
     }
@@ -359,7 +378,7 @@
       const hasVeh = Boolean(marca || modelo || anio);
 
       const matches = allProducts.filter(p => {
-        if (rubro && p.rubro !== rubro) return false;
+        if (!matchRubroFilter(p, rubro)) return false;
         if (subrubro && p.subrubro !== subrubro) return false;
         if (hideZero && p.precioNum <= 0) return false;
         if (hasVeh) {
@@ -380,7 +399,10 @@
       items.forEach(item => {
         const tr = document.createElement('tr');
         const td1 = document.createElement('td'); td1.className = 'code-cell'; td1.textContent = item.codigo;
-        const td2 = document.createElement('td'); td2.textContent = item.nombre;
+        const td2 = document.createElement('td');
+        td2.textContent = item.nombre + ' ';
+        if (item.estado === 'N') td2.innerHTML += '<span class="badge-nuevo">¡NUEVO!</span>';
+        else if (item.estado === 'I') td2.innerHTML += '<span class="badge-reingreso">REINGRESO</span>';
         const td3 = document.createElement('td'); td3.textContent = item.rubro;
         const td4 = document.createElement('td'); td4.textContent = item.subrubro;
         const td5 = document.createElement('td'); td5.className = 'right price-cell'; td5.textContent = formatMoney(getEffectivePrice(item.precioNum));
@@ -392,7 +414,12 @@
 
     let currentGallery = [], currentImgIndex = 0;
     function showPreview(item) {
-      document.getElementById('detailCode').textContent = item.codigo; document.getElementById('detailName').textContent = item.nombre; document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
+      document.getElementById('detailCode').textContent = item.codigo;
+      let badgeHtml = '';
+      if (item.estado === 'N') badgeHtml = ' <span class="badge-nuevo">¡NUEVO!</span>';
+      else if (item.estado === 'I') badgeHtml = ' <span class="badge-reingreso">REINGRESO</span>';
+      document.getElementById('detailName').innerHTML = item.nombre + badgeHtml;
+      document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
       const appsBox = document.getElementById('appsBox'), appsList = document.getElementById('appsList');
       if (item.vehiculos.length > 0) {
         appsBox.style.display = 'block';
