@@ -51,8 +51,11 @@
     select { min-width: 175px; }
     input[type="text"] { flex: 1; min-width: 240px; }
     input[type="number"] { width: 105px; }
+    .filter-active { background-color: #fef08a !important; border: 2px solid #eab308 !important; font-weight: 600; }
     .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; cursor: pointer; user-select: none; color: #cbd5e1; }
     button.action-btn { background-color: #eab308; color: #000; font-weight: bold; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+    button.action-btn.has-filters { background-color: #ef4444; color: #fff; animation: pulseFilter 1.5s infinite; }
+    @keyframes pulseFilter { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); } 50% { box-shadow: 0 0 0 5px rgba(239,68,68,0); } }
     .main-container { display: flex; flex: 1; overflow: hidden; }
     .table-wrapper { flex: 1; min-width: 0; overflow-y: auto; background-color: #f8fafc; color: #0f172a; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -171,7 +174,6 @@
       </div>
     </div>
   </div>
-
   <header>
     <div class="brand-area">
       <img src="logo.jpg" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
@@ -203,7 +205,7 @@
       <label class="checkbox-label"><input type="checkbox" id="includeUniversal"> Incluir universales</label>
       <label class="checkbox-label"><input type="checkbox" id="includeIva"> Incluir IVA (+21%)</label>
       <label class="checkbox-label"><input type="checkbox" id="hideZeroPrice"> Ocultar $ 0,00</label>
-      <button class="action-btn" onclick="resetFilters()">Limpiar</button>
+      <button class="action-btn" id="resetBtn" onclick="resetFilters()">Limpiar</button>
     </div>
   </div>
 
@@ -449,7 +451,6 @@
       detailListaEl.innerHTML = '<span style="font-size:0.85rem; color:#94a3b8; font-weight:normal;">Lista: </span>' + formatMoney(precioLista);
       detailVentaEl.innerHTML = '<span style="font-size:0.85rem; color:#94a3b8; font-weight:normal;">Venta: </span>' + formatMoney(precioVenta);
     }
-
     function parseVehicles(rawStr) {
       if (!rawStr || rawStr.toLowerCase() === 'universal') return [];
       return rawStr.split(';').map(entry => {
@@ -508,7 +509,26 @@
       [...set].sort().forEach(mod => { const o = document.createElement('option'); o.value = mod; o.textContent = mod; select.appendChild(o); });
     }
 
+    function highlightActiveFilters() {
+      const ids = ['rubroSelect', 'subrubroSelect', 'marcaSelect', 'modeloSelect', 'anioInput'];
+      let activeCount = 0;
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el.value.trim() !== '') { el.classList.add('filter-active'); activeCount++; }
+        else { el.classList.remove('filter-active'); }
+      });
+      const cleanBtn = document.getElementById('resetBtn');
+      if (activeCount > 0) {
+        cleanBtn.classList.add('has-filters');
+        cleanBtn.textContent = `✖ Limpiar filtros (${activeCount})`;
+      } else {
+        cleanBtn.classList.remove('has-filters');
+        cleanBtn.textContent = 'Limpiar';
+      }
+    }
+
     function applyFilters() {
+      highlightActiveFilters();
       const rubro = document.getElementById('rubroSelect').value, subrubro = document.getElementById('subrubroSelect').value;
       const marca = document.getElementById('marcaSelect').value, modelo = document.getElementById('modeloSelect').value;
       const anioVal = document.getElementById('anioInput').value.trim(), anio = anioVal ? parseInt(anioVal) : null;
@@ -711,7 +731,7 @@
       const m = document.getElementById('cartMsg'); m.style.color = '#4ade80'; m.textContent = '✅ Pedido copiado al portapapeles. Ya podés pegarlo donde quieras.';
     }
 
-    // Exportador a Excel (.xlsx)
+    // Exportador a Excel (.xlsx) con aclaración de IVA
     function openExportModal() {
       document.getElementById('expFilteredCount').textContent = lastFilteredProducts.length.toLocaleString('es-AR');
       document.getElementById('expAllCount').textContent = allProducts.length.toLocaleString('es-AR');
@@ -725,6 +745,8 @@
 
       const dto = parseFloat(document.getElementById('dtoInput').value) || 0;
       const margen = parseFloat(document.getElementById('margenInput').value) || 0;
+      const conIva = document.getElementById('includeIva').checked;
+      const ivaTxt = conIva ? '(c/IVA)' : '(s/IVA)';
       const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
       const rows = source.map(p => {
@@ -738,23 +760,24 @@
         return {
           'Código': p.codigo,
           'Descripción': p.nombre,
-          'Precio Lista': round2(lista),
+          [`Precio Lista ${ivaTxt}`]: round2(lista),
           'Descuento %': dto,
-          'Costo Neto': round2(costo),
+          [`Costo Neto ${ivaTxt}`]: round2(costo),
           'Margen %': margen,
-          'Precio Venta': round2(venta),
+          [`Precio Venta ${ivaTxt}`]: round2(venta),
           'Estado': estadoTxt
         };
       });
 
       const ws = XLSX.utils.json_to_sheet(rows);
-      ws['!cols'] = [{ wch: 15 }, { wch: 48 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 11 }, { wch: 14 }, { wch: 12 }];
+      ws['!cols'] = [{ wch: 15 }, { wch: 48 }, { wch: 20 }, { wch: 12 }, { wch: 20 }, { wch: 11 }, { wch: 20 }, { wch: 12 }];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Catalogo');
 
       const fecha = new Date().toISOString().slice(0, 10);
       const sufijo = onlyFiltered ? 'Filtrado' : 'Completo';
-      XLSX.writeFile(wb, `Sinfron_${sufijo}_${fecha}.xlsx`);
+      const sufijoIva = conIva ? 'conIVA' : 'sinIVA';
+      XLSX.writeFile(wb, `Sinfron_${sufijo}_${sufijoIva}_${fecha}.xlsx`);
       closeExportModal();
     }
 
