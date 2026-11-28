@@ -4,19 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sinfron Web</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { margin: 0; background-color: #1a1e24; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
+    .login-overlay { position: fixed; inset: 0; background: #111418; z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: #1e293b; border: 2px solid #eab308; border-radius: 10px; padding: 30px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+    .login-card img { max-height: 75px; margin-bottom: 12px; border-radius: 6px; }
+    .login-card h2 { margin: 0 0 6px; color: #eab308; font-size: 1.4rem; }
+    .login-card p { margin: 0 0 20px; color: #94a3b8; font-size: 0.9rem; }
+    .login-input { width: 100%; padding: 10px 12px; margin-bottom: 12px; border-radius: 5px; border: 1px solid #475569; background: #fff; color: #0f172a; font-size: 1rem; }
+    .login-btn { width: 100%; padding: 11px; background: #eab308; color: #000; font-weight: bold; font-size: 1rem; border: none; border-radius: 5px; cursor: pointer; }
+    .login-btn:hover { background: #ca8a04; }
+    .login-error { color: #f87171; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
     header { background-color: #111418; padding: 10px 20px; border-bottom: 2px solid #eab308; display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; }
     .brand-area { display: flex; align-items: center; gap: 12px; }
-    .brand-logo { height: 42px; width: auto; object-fit: contain; border-radius: 4px; }
+    .brand-logo { height: 48px; width: auto; object-fit: contain; border-radius: 4px; }
     .brand { font-size: 1.35rem; font-weight: 800; color: #eab308; letter-spacing: 1px; }
-    .contact-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.85rem; color: #cbd5e1; }
+    .stats { font-size: 0.82rem; color: #94a3b8; }
+    .contact-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 0.85rem; color: #cbd5e1; }
     .contact-item { display: flex; align-items: center; gap: 5px; text-decoration: none; color: #cbd5e1; }
     .contact-item:hover { color: #eab308; }
-    .wa-btn { background-color: #22c55e; color: #000 !important; font-weight: bold; padding: 5px 12px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: background 0.2s; }
-    .wa-btn:hover { background-color: #16a34a; }
-    .stats { font-size: 0.85rem; color: #94a3b8; }
+    .wa-btn { background-color: #22c55e; color: #000 !important; font-weight: bold; padding: 5px 12px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .logout-btn { background-color: #334155; color: #f87171; border: 1px solid #475569; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
+    .logout-btn:hover { background-color: #475569; }
     .filters { background-color: #222730; padding: 10px 20px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid #334155; }
     .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="text"], input[type="number"] { background-color: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 4px; font-size: 0.9rem; }
@@ -24,10 +35,9 @@
     input[type="text"] { flex: 1; min-width: 240px; }
     input[type="number"] { width: 105px; }
     .checkbox-label { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; cursor: pointer; user-select: none; color: #cbd5e1; }
-    button { background-color: #eab308; color: #000; font-weight: bold; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
-    button:hover { background-color: #ca8a04; }
+    button.action-btn { background-color: #eab308; color: #000; font-weight: bold; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
     .main-container { display: flex; flex: 1; overflow: hidden; }
-    .table-wrapper { flex: 1; overflow-y: auto; background-color: #f8fafc; color: #0f172a; }
+    .table-wrapper { flex: 1; min-width: 0; overflow-y: auto; background-color: #f8fafc; color: #0f172a; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     thead { position: sticky; top: 0; background-color: #cbd5e1; z-index: 10; }
     th { text-align: left; padding: 9px 12px; border-bottom: 2px solid #94a3b8; font-weight: 700; color: #1e293b; }
@@ -41,20 +51,18 @@
     .price-cell { font-weight: bold; white-space: nowrap; }
     .preview-panel { width: 340px; background-color: #111418; border-left: 1px solid #334155; padding: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
     .image-box { width: 100%; height: 210px; background-color: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; color: #64748b; padding: 8px; flex-shrink: 0; }
-    .image-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .image-box img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
     .detail-code { color: #eab308; font-family: monospace; font-size: 1.1rem; font-weight: bold; margin-bottom: 4px; }
     .detail-name { font-size: 0.95rem; margin-bottom: 6px; line-height: 1.35; }
     .detail-meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; }
-    .detail-price { font-size: 1.45rem; font-weight: bold; color: #4ade80; margin-bottom: 10px; }
-    .apps-box { width: 100%; text-align: left; background-color: #1e293b; border-radius: 6px; padding: 10px; font-size: 0.82rem; display: none; }
+    .detail-price { font-size: 1.4rem; font-weight: bold; color: #4ade80; margin-bottom: 4px; }
+    .apps-box { width: 100%; text-align: left; background-color: #1e293b; border-radius: 6px; padding: 10px; font-size: 0.82rem; display: none; margin-top: 8px; }
     .apps-title { color: #eab308; font-weight: bold; margin-bottom: 6px; font-size: 0.85rem; }
     .app-item { padding: 4px 0; border-bottom: 1px solid #334155; color: #e2e8f0; }
-    .app-item:last-child { border-bottom: none; }
     .app-spec { color: #94a3b8; font-style: italic; display: block; font-size: 0.78rem; }
     .calc-bar { background-color: #0b0e11; border-top: 2px solid #334155; padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .calc-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .eye-btn { background-color: #334155; color: #fff; border: 1px solid #475569; padding: 6px 10px; border-radius: 4px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .eye-btn:hover { background-color: #475569; }
+    .eye-btn { background-color: #334155; color: #fff; border: 1px solid #475569; padding: 6px 10px; border-radius: 4px; font-size: 1rem; cursor: pointer; }
     .calc-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     .calc-group { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: #cbd5e1; }
     .calc-val { background-color: #1e293b; border: 1px solid #475569; padding: 4px 10px; border-radius: 4px; font-family: monospace; font-size: 1rem; font-weight: bold; color: #fff; min-width: 115px; text-align: right; }
@@ -62,41 +70,51 @@
     .calc-val.sell { color: #4ade80; font-size: 1.1rem; border-color: #22c55e; }
     .calc-input { width: 68px !important; text-align: right; font-weight: bold; padding: 4px 6px !important; }
     .calc-right { font-size: 0.8rem; color: #94a3b8; text-align: right; }
-    .image-box img { cursor: zoom-in; }
     .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
     .lightbox.open { display: flex; }
     .lightbox-img-wrap { position: relative; max-width: 90vw; max-height: 82vh; background: #fff; padding: 12px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
     .lightbox-img-wrap img { max-width: 85vw; max-height: 78vh; object-fit: contain; }
     .lb-close { position: fixed; top: 18px; right: 24px; background: #eab308; color: #000; border: none; border-radius: 50%; width: 38px; height: 38px; font-size: 20px; font-weight: bold; cursor: pointer; z-index: 10001; }
     .lb-nav { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 50%; width: 46px; height: 46px; font-size: 22px; cursor: pointer; z-index: 10001; }
-    .lb-nav:hover { background: #eab308; color: #000; }
     .lb-prev { left: 20px; }
     .lb-next { right: 20px; }
     .lb-caption { color: #e2e8f0; margin-top: 12px; font-size: 0.95rem; text-align: center; }
-
   </style>
 </head>
 <body>
+  <div class="login-overlay" id="loginOverlay">
+    <form class="login-card" id="loginForm">
+      <img src="logo.jpg" alt="Logo" onerror="this.style.display='none'">
+      <h2>SINFRON WEB</h2>
+      <p>Acceso exclusivo para clientes y talleres</p>
+      <input type="text" id="loginUser" class="login-input" placeholder="Usuario" required autocomplete="username">
+      <input type="password" id="loginPass" class="login-input" placeholder="Contraseña" required autocomplete="current-password">
+      <button type="submit" class="login-btn" id="loginBtn">Ingresar al Catálogo</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+  </div>
+
   <header>
     <div class="brand-area">
       <img src="logo.jpg" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
       <div>
         <div class="brand">SINFRON WEB</div>
-        <div class="stats" id="statusText">Cargando base de datos...</div>
+        <div class="stats" id="statusText">Esperando inicio de sesión...</div>
       </div>
     </div>
-
     <div class="contact-bar">
       <span class="contact-item">📍 Boqueron 1367, Lomas de Zamora</span>
-      <a href="mailto:ventas@tudominio.com" class="contact-item">✉️ accsinfron@gmail.com</a>
-      <a href="#" id="waLink" target="_blank" class="wa-btn">💬 WhatsApp</a>
+      <a href="mailto:accsinfron@gmail.com" class="contact-item">✉️ accsinfron@gmail.com</a>
+      <a href="#" id="waLink" class="wa-btn">💬 WhatsApp</a>
+      <button class="logout-btn" id="logoutBtn">Salir</button>
     </div>
   </header>
+
   <div class="filters">
     <div class="filter-row">
       <select id="rubroSelect"><option value="">Todos los Rubros</option></select>
       <select id="subrubroSelect"><option value="">Todos los Subrubros</option></select>
-      <input type="text" id="searchInput" placeholder="Buscar por Código, Descripción o Especificación (ej: F8Q, 3 puertas)...">
+      <input type="text" id="searchInput" placeholder="Buscar por Código, Descripción o Especificación...">
     </div>
     <div class="filter-row">
       <select id="marcaSelect"><option value="">Todas las Marcas</option></select>
@@ -105,9 +123,10 @@
       <label class="checkbox-label"><input type="checkbox" id="includeUniversal"> Incluir universales</label>
       <label class="checkbox-label"><input type="checkbox" id="includeIva"> Incluir IVA (+21%)</label>
       <label class="checkbox-label"><input type="checkbox" id="hideZeroPrice"> Ocultar $ 0,00</label>
-      <button onclick="resetFilters()">Limpiar</button>
+      <button class="action-btn" onclick="resetFilters()">Limpiar</button>
     </div>
   </div>
+
   <div class="main-container">
     <div class="table-wrapper">
       <table>
@@ -128,6 +147,7 @@
       </div>
     </div>
   </div>
+
   <div class="calc-bar">
     <div class="calc-left">
       <button class="eye-btn" id="toggleCalcBtn" title="Mostrar / Ocultar panel de costos">👁️</button>
@@ -144,61 +164,117 @@
       <div id="countText">0 artículos encontrados</div>
     </div>
   </div>
-    <div class="lightbox" id="lightboxModal" onclick="closeLightbox(event)">
-    <button class="lb-close" onclick="closeLightbox(event, true)" title="Cerrar (Esc)">&#10006;</button>
+
+  <div class="lightbox" id="lightboxModal" onclick="closeLightbox(event)">
+    <button class="lb-close" onclick="closeLightbox(event, true)">&#10006;</button>
     <button class="lb-nav lb-prev" id="lbPrevBtn" onclick="changeLightboxImg(-1, event)">&#9664;</button>
-    <div class="lightbox-img-wrap" onclick="event.stopPropagation()">
-      <img id="lightboxImg" src="" alt="Vista ampliada">
-    </div>
+    <div class="lightbox-img-wrap" onclick="event.stopPropagation()"><img id="lightboxImg" src=""></div>
     <button class="lb-nav lb-next" id="lbNextBtn" onclick="changeLightboxImg(1, event)">&#9654;</button>
     <div class="lb-caption" id="lightboxCaption"></div>
   </div>
-
   <script>
-    const DOC_ID = "1EzRuvpNoRhiumVqVRZQp1W7v9nK74h5_B-2Y1giQq_M";
+    const SUPABASE_URL = "https://bobcryebkbiquvilebfj." + "supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Q2eJHelKe8Q-bFlE5er9MQ_w4W7Zom2";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     let allProducts = [];
     let selectedProduct = null;
     const MAX_ROWS = 150;
 
-    function formatMoney(num) {
-      return '$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+
+      let userVal = document.getElementById('loginUser').value.trim().toLowerCase();
+      if (!userVal.includes('@')) userVal += '@sinfron.local';
+      const passVal = document.getElementById('loginPass').value;
+
+      const { error } = await sb.auth.signInWithPassword({ email: userVal, password: passVal });
+      btn.disabled = false;
+      btn.textContent = 'Ingresar al Catálogo';
+
+      if (error) {
+        errEl.textContent = 'Usuario o contraseña incorrectos.';
+      } else {
+        document.getElementById('loginOverlay').style.display = 'none';
+        loadDataFromSupabase();
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      location.reload();
+    });
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        document.getElementById('loginOverlay').style.display = 'none';
+        loadDataFromSupabase();
+      }
     }
 
-    function getEffectivePrice(basePrice) {
-      return document.getElementById('includeIva').checked ? basePrice * 1.21 : basePrice;
+    async function loadDataFromSupabase() {
+      const statusEl = document.getElementById('statusText');
+      statusEl.textContent = 'Descargando catálogo protegido...';
+      allProducts = [];
+      let from = 0;
+      const step = 1000;
+
+      while (true) {
+        const { data, error } = await sb.from('articulos').select('*').range(from, from + step - 1);
+        if (error) {
+          statusEl.textContent = 'Error al cargar datos: ' + error.message;
+          return;
+        }
+        if (!data || data.length === 0) break;
+
+        data.forEach(row => {
+          const codigo = (row.codigo || '').trim();
+          const nombre = (row.nombre || '').trim();
+          if (!codigo && !nombre) return;
+          const rubro = (row.rubro || '').trim();
+          const subrubro = (row.subrubro || '').trim();
+          const imagen = (row.imagen || '').trim();
+          const vehiculos = parseVehicles((row.vehiculos || '').trim());
+          const precioRaw = (row.precio || '0').toString().trim();
+          let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.')) || 0;
+          const vehSearchText = vehiculos.map(v => `${v.marca} ${v.modelo} ${v.spec}`).join(' ').toLowerCase();
+          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen, vehiculos, vehSearchText });
+        });
+
+        statusEl.textContent = 'Cargando: ' + allProducts.length.toLocaleString('es-AR') + ' artículos...';
+        if (data.length < step) break;
+        from += step;
+      }
+
+      statusEl.textContent = 'Base activa: ' + allProducts.length.toLocaleString('es-AR') + ' artículos';
+      populateRubros();
+      populateMarcas();
+      applyFilters();
     }
+    function formatMoney(num) { return '$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function getEffectivePrice(basePrice) { return document.getElementById('includeIva').checked ? basePrice * 1.21 : basePrice; }
 
     function updateCalculator() {
-      const listaEl = document.getElementById('calcLista');
-      const netoEl = document.getElementById('calcNeto');
-      const ventaEl = document.getElementById('calcVenta');
-      const detailListaEl = document.getElementById('detailPrice');
-      const detailVentaEl = document.getElementById('detailSellPrice');
-
+      const listaEl = document.getElementById('calcLista'), netoEl = document.getElementById('calcNeto'), ventaEl = document.getElementById('calcVenta');
+      const detailListaEl = document.getElementById('detailPrice'), detailVentaEl = document.getElementById('detailSellPrice');
       if (!selectedProduct) {
         listaEl.textContent = '$ 0,00'; netoEl.textContent = '$ 0,00'; ventaEl.textContent = '$ 0,00';
-        detailListaEl.textContent = ''; detailVentaEl.textContent = '';
-        return;
+        detailListaEl.textContent = ''; detailVentaEl.textContent = ''; return;
       }
       const precioLista = getEffectivePrice(selectedProduct.precioNum);
       const dto = parseFloat(document.getElementById('dtoInput').value) || 0;
       const margen = parseFloat(document.getElementById('margenInput').value) || 0;
       const costoNeto = precioLista * (1 - dto / 100);
       const precioVenta = costoNeto * (1 + margen / 100);
-
-      listaEl.textContent = formatMoney(precioLista);
-      netoEl.textContent = formatMoney(costoNeto);
-      ventaEl.textContent = formatMoney(precioVenta);
-
+      listaEl.textContent = formatMoney(precioLista); netoEl.textContent = formatMoney(costoNeto); ventaEl.textContent = formatMoney(precioVenta);
       detailListaEl.innerHTML = '<span style="font-size:0.85rem; color:#94a3b8; font-weight:normal;">Lista: </span>' + formatMoney(precioLista);
       detailVentaEl.innerHTML = '<span style="font-size:0.85rem; color:#94a3b8; font-weight:normal;">Venta: </span>' + formatMoney(precioVenta);
-    }
-
-    function loadData() {
-      const script = document.createElement('script');
-      script.src = "https://docs.google." + "com/spreadsheets/d/" + DOC_ID + "/gviz/tq?tqx=responseHandler:handleGoogleData";
-      script.onerror = function() { document.getElementById('statusText').textContent = "Error al conectar con Google Sheets."; };
-      document.body.appendChild(script);
     }
 
     function parseVehicles(rawStr) {
@@ -209,65 +285,12 @@
         let from = null, to = null;
         if (anioRaw && anioRaw !== '-' && anioRaw.toLowerCase() !== 'todos') {
           const match = anioRaw.match(/^(\d{4})?\s*-\s*(\d{4})?$/);
-          if (match) {
-            const [, yFrom, yTo] = match;
-            from = yFrom ? parseInt(yFrom) : null;
-            to = yTo ? parseInt(yTo) : null;
-          } else if (/^\d{4}$/.test(anioRaw)) {
-            from = to = parseInt(anioRaw);
-          }
+          if (match) { const [, yFrom, yTo] = match; from = yFrom ? parseInt(yFrom) : null; to = yTo ? parseInt(yTo) : null; }
+          else if (/^\d{4}$/.test(anioRaw)) { from = to = parseInt(anioRaw); }
         }
         return { marca, modelo, anioStr: (anioRaw === '-') ? '' : anioRaw, from, to, spec };
       }).filter(Boolean);
     }
-    window.handleGoogleData = function(json) {
-      try {
-        const cols = json.table.cols.map(c => (c.label || '').trim().toLowerCase());
-        const idxCod = cols.findIndex(h => ['código', 'codigo', 'cod'].includes(h));
-        const idxNom = cols.findIndex(h => ['nombre', 'descripcion', 'descripción'].includes(h));
-        const idxRub = cols.findIndex(h => ['rubro', 'categoria'].includes(h));
-        const idxSub = cols.findIndex(h => ['subrubro', 'subcategoria'].includes(h));
-        const idxPre = cols.findIndex(h => ['precio', 'importe'].includes(h));
-        const idxImg = cols.findIndex(h => ['imagen', 'foto', 'url'].includes(h));
-        const idxVeh = cols.findIndex(h => ['vehiculos', 'vehículos', 'aplicaciones', 'aplicacion'].includes(h));
-
-        let startRow = (idxCod === -1 && json.table.rows.length > 0) ? 1 : 0;
-        allProducts = [];
-
-        for (let i = startRow; i < json.table.rows.length; i++) {
-          const c = json.table.rows[i].c;
-          if (!c) continue;
-          const val = (idx) => (idx >= 0 && c[idx] && c[idx].v !== null) ? c[idx].v.toString().trim() : '';
-          const fmt = (idx) => (idx >= 0 && c[idx]) ? (c[idx].f || c[idx].v || '').toString().trim() : '';
-
-          const codigo = val(idxCod >= 0 ? idxCod : 0);
-          const nombre = val(idxNom >= 0 ? idxNom : 1);
-          if (!codigo && !nombre) continue;
-
-          const rubro = val(idxRub >= 0 ? idxRub : 2);
-          const subrubro = val(idxSub >= 0 ? idxSub : 3);
-          const imagen = idxImg >= 0 ? val(idxImg) : '';
-          const vehiculos = parseVehicles(idxVeh >= 0 ? val(idxVeh) : '');
-
-          let precioNum = 0;
-          const rawCell = c[idxPre >= 0 ? idxPre : 4];
-          if (rawCell) {
-            if (typeof rawCell.v === 'number') precioNum = rawCell.v;
-            else precioNum = parseFloat(fmt(idxPre >= 0 ? idxPre : 4).replace(/\./g, '').replace(',', '.')) || 0;
-          }
-
-          const vehSearchText = vehiculos.map(v => `${v.marca} ${v.modelo} ${v.spec}`).join(' ').toLowerCase();
-          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen, vehiculos, vehSearchText });
-        }
-
-        document.getElementById('statusText').textContent = "Base activa: " + allProducts.length.toLocaleString('es-AR') + " artículos";
-        populateRubros();
-        populateMarcas();
-        applyFilters();
-      } catch (err) {
-        document.getElementById('statusText').textContent = "Error procesando datos: " + err.message;
-      }
-    };
 
     function populateRubros() {
       const rubros = [...new Set(allProducts.map(p => p.rubro).filter(Boolean))].sort();
@@ -281,83 +304,38 @@
       const subSelect = document.getElementById('subrubroSelect');
       subSelect.innerHTML = '<option value="">Todos los Subrubros</option>';
       const filtered = selected ? allProducts.filter(p => p.rubro === selected) : allProducts;
-      const subs = [...new Set(filtered.map(p => p.subrubro).filter(Boolean))].sort();
-      subs.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; subSelect.appendChild(o); });
+      [...new Set(filtered.map(p => p.subrubro).filter(Boolean))].sort().forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; subSelect.appendChild(o); });
     }
 
     function populateMarcas() {
-      const selectedRubro = document.getElementById('rubroSelect').value;
-      const selectedSubrubro = document.getElementById('subrubroSelect').value;
-      const marcasSet = new Set();
-
-      allProducts.forEach(p => {
-        if (selectedRubro && p.rubro !== selectedRubro) return;
-        if (selectedSubrubro && p.subrubro !== selectedSubrubro) return;
-        p.vehiculos.forEach(v => { if (v.marca) marcasSet.add(v.marca); });
-      });
-
-      const select = document.getElementById('marcaSelect');
-      select.innerHTML = '<option value="">Todas las Marcas</option>';
-      [...marcasSet].sort().forEach(m => {
-        const o = document.createElement('option');
-        o.value = m; o.textContent = m; select.appendChild(o);
-      });
+      const r = document.getElementById('rubroSelect').value, s = document.getElementById('subrubroSelect').value, set = new Set();
+      allProducts.forEach(p => { if ((!r || p.rubro === r) && (!s || p.subrubro === s)) p.vehiculos.forEach(v => { if (v.marca) set.add(v.marca); }); });
+      const select = document.getElementById('marcaSelect'); select.innerHTML = '<option value="">Todas las Marcas</option>';
+      [...set].sort().forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; select.appendChild(o); });
     }
 
     function updateModelos() {
-      const selectedRubro = document.getElementById('rubroSelect').value;
-      const selectedSubrubro = document.getElementById('subrubroSelect').value;
-      const selectedMarca = document.getElementById('marcaSelect').value;
-      const modSelect = document.getElementById('modeloSelect');
-      modSelect.innerHTML = '<option value="">Todos los Modelos</option>';
-      const modelosSet = new Set();
-
-      allProducts.forEach(p => {
-        if (selectedRubro && p.rubro !== selectedRubro) return;
-        if (selectedSubrubro && p.subrubro !== selectedSubrubro) return;
-        p.vehiculos.forEach(v => {
-          if ((!selectedMarca || v.marca === selectedMarca) && v.modelo) modelosSet.add(v.modelo);
-        });
-      });
-
-      [...modelosSet].sort().forEach(m => {
-        const o = document.createElement('option');
-        o.value = m; o.textContent = m; modSelect.appendChild(o);
-      });
+      const r = document.getElementById('rubroSelect').value, s = document.getElementById('subrubroSelect').value, m = document.getElementById('marcaSelect').value, set = new Set();
+      allProducts.forEach(p => { if ((!r || p.rubro === r) && (!s || p.subrubro === s)) p.vehiculos.forEach(v => { if ((!m || v.marca === m) && v.modelo) set.add(v.modelo); }); });
+      const select = document.getElementById('modeloSelect'); select.innerHTML = '<option value="">Todos los Modelos</option>';
+      [...set].sort().forEach(mod => { const o = document.createElement('option'); o.value = mod; o.textContent = mod; select.appendChild(o); });
     }
 
     function applyFilters() {
-      const rubro = document.getElementById('rubroSelect').value;
-      const subrubro = document.getElementById('subrubroSelect').value;
-      const marca = document.getElementById('marcaSelect').value;
-      const modelo = document.getElementById('modeloSelect').value;
-      const anioVal = document.getElementById('anioInput').value.trim();
-      const anio = anioVal ? parseInt(anioVal) : null;
-      const includeUniv = document.getElementById('includeUniversal').checked;
-      const hideZero = document.getElementById('hideZeroPrice').checked;
-      const rawSearch = document.getElementById('searchInput').value.toLowerCase().trim();
-      const searchTerms = rawSearch ? rawSearch.split(/\s+/) : [];
-      const hasVehicleFilter = Boolean(marca || modelo || anio);
+      const rubro = document.getElementById('rubroSelect').value, subrubro = document.getElementById('subrubroSelect').value;
+      const marca = document.getElementById('marcaSelect').value, modelo = document.getElementById('modeloSelect').value;
+      const anioVal = document.getElementById('anioInput').value.trim(), anio = anioVal ? parseInt(anioVal) : null;
+      const includeUniv = document.getElementById('includeUniversal').checked, hideZero = document.getElementById('hideZeroPrice').checked;
+      const rawSearch = document.getElementById('searchInput').value.toLowerCase().trim(), searchTerms = rawSearch ? rawSearch.split(/\s+/) : [];
+      const hasVeh = Boolean(marca || modelo || anio);
 
       const matches = allProducts.filter(p => {
         if (rubro && p.rubro !== rubro) return false;
         if (subrubro && p.subrubro !== subrubro) return false;
         if (hideZero && p.precioNum <= 0) return false;
-        if (hasVehicleFilter) {
-          if (p.vehiculos.length === 0) {
-            if (!includeUniv) return false;
-          } else {
-            const matchVeh = p.vehiculos.some(v => {
-              if (marca && v.marca !== marca) return false;
-              if (modelo && v.modelo !== modelo) return false;
-              if (anio && !isNaN(anio)) {
-                if (v.from !== null && anio < v.from) return false;
-                if (v.to !== null && anio > v.to) return false;
-              }
-              return true;
-            });
-            if (!matchVeh) return false;
-          }
+        if (hasVeh) {
+          if (p.vehiculos.length === 0) { if (!includeUniv) return false; }
+          else if (!p.vehiculos.some(v => (!marca || v.marca === marca) && (!modelo || v.modelo === modelo) && (!anio || ((v.from === null || anio >= v.from) && (v.to === null || anio <= v.to))))) return false;
         }
         if (searchTerms.length > 0) {
           const text = (p.codigo + " " + p.nombre + " " + p.vehSearchText).toLowerCase();
@@ -365,218 +343,117 @@
         }
         return true;
       });
-
       document.getElementById('countText').textContent = matches.length.toLocaleString('es-AR') + " artículos encontrados";
       renderTable(matches.slice(0, MAX_ROWS));
     }
     function renderTable(items) {
-      const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = '';
+      const tbody = document.getElementById('tableBody'); tbody.innerHTML = '';
       items.forEach(item => {
         const tr = document.createElement('tr');
-        const precioFinal = getEffectivePrice(item.precioNum);
         const td1 = document.createElement('td'); td1.className = 'code-cell'; td1.textContent = item.codigo;
         const td2 = document.createElement('td'); td2.textContent = item.nombre;
         const td3 = document.createElement('td'); td3.textContent = item.rubro;
         const td4 = document.createElement('td'); td4.textContent = item.subrubro;
-        const td5 = document.createElement('td'); td5.className = 'right price-cell'; td5.textContent = formatMoney(precioFinal);
+        const td5 = document.createElement('td'); td5.className = 'right price-cell'; td5.textContent = formatMoney(getEffectivePrice(item.precioNum));
         tr.append(td1, td2, td3, td4, td5);
-        tr.onclick = () => {
-          document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
-          tr.classList.add('selected');
-          selectedProduct = item;
-          showPreview(item);
-          updateCalculator();
-        };
+        tr.onclick = () => { document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected')); tr.classList.add('selected'); selectedProduct = item; showPreview(item); updateCalculator(); };
         tbody.appendChild(tr);
       });
     }
 
-    let currentGallery = [];
-    let currentImgIndex = 0;
-
+    let currentGallery = [], currentImgIndex = 0;
     function showPreview(item) {
-      document.getElementById('detailCode').textContent = item.codigo;
-      document.getElementById('detailName').textContent = item.nombre;
-      document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
-      document.getElementById('detailPrice').textContent = formatMoney(getEffectivePrice(item.precioNum));
-
-      const appsBox = document.getElementById('appsBox');
-      const appsList = document.getElementById('appsList');
+      document.getElementById('detailCode').textContent = item.codigo; document.getElementById('detailName').textContent = item.nombre; document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
+      const appsBox = document.getElementById('appsBox'), appsList = document.getElementById('appsList');
       if (item.vehiculos.length > 0) {
         appsBox.style.display = 'block';
-        appsList.innerHTML = item.vehiculos.map(v => {
-          const yearTxt = v.anioStr ? ' (' + v.anioStr + ')' : '';
-          const specTxt = v.spec ? '<span class="app-spec">' + v.spec + '</span>' : '';
-          return '<div class="app-item"><strong>' + v.marca + ' ' + v.modelo + '</strong>' + yearTxt + specTxt + '</div>';
-        }).join('');
-      } else {
-        appsBox.style.display = 'none';
-      }
+        appsList.innerHTML = item.vehiculos.map(v => '<div class="app-item"><strong>' + v.marca + ' ' + v.modelo + '</strong>' + (v.anioStr ? ' (' + v.anioStr + ')' : '') + (v.spec ? '<span class="app-spec">' + v.spec + '</span>' : '') + '</div>').join('');
+      } else appsBox.style.display = 'none';
 
-      currentGallery = [];
-      currentImgIndex = 0;
-      if (item.imagen) {
-        currentGallery = item.imagen.split(/[,;]/).map(n => n.trim()).filter(Boolean).map(n => n.startsWith('http') ? n : 'fotos/' + n);
-        renderGalleryImage();
-      } else if (item.codigo) {
-        const candidates = ['fotos/' + item.codigo + '.jpg', 'fotos/' + item.codigo + '_2.jpg', 'fotos/' + item.codigo + '_3.jpg', 'fotos/' + item.codigo + '_4.jpg'];
-        Promise.all(candidates.map(url => new Promise(res => {
-          const img = new Image(); img.onload = () => res(url); img.onerror = () => res(null); img.src = url;
-        }))).then(valid => { currentGallery = valid.filter(Boolean); renderGalleryImage(); });
-      } else {
-        renderGalleryImage();
-      }
+      currentGallery = []; currentImgIndex = 0;
+      if (item.imagen) { currentGallery = item.imagen.split(/[,;]/).map(n => n.trim()).filter(Boolean).map(n => n.startsWith('http') ? n : 'fotos/' + n); renderGalleryImage(); }
+      else if (item.codigo) {
+        const cands = ['fotos/' + item.codigo + '.jpg', 'fotos/' + item.codigo + '_2.jpg', 'fotos/' + item.codigo + '_3.jpg', 'fotos/' + item.codigo + '_4.jpg'];
+        Promise.all(cands.map(u => new Promise(res => { const i = new Image(); i.onload = () => res(u); i.onerror = () => res(null); i.src = u; }))).then(v => { currentGallery = v.filter(Boolean); renderGalleryImage(); });
+      } else renderGalleryImage();
     }
 
     function renderGalleryImage() {
-      const imageBox = document.getElementById('imageBox');
-      if (currentGallery.length === 0) { imageBox.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>'; return; }
-      const img = document.createElement('img');
-      img.src = currentGallery[currentImgIndex];
-      img.title = 'Hacé clic para ampliar';
-      img.onclick = () => openLightbox();
-      imageBox.innerHTML = ''; imageBox.style.position = 'relative'; imageBox.appendChild(img);
-      if (currentGallery.length > 1) addGalleryControls(imageBox);
-    }
-
-    function openLightbox() {
-      if (currentGallery.length === 0) return;
-      document.getElementById('lightboxModal').classList.add('open');
-      updateLightboxView();
-    }
-
-    function updateLightboxView() {
-      document.getElementById('lightboxImg').src = currentGallery[currentImgIndex];
-      const hasMultiple = currentGallery.length > 1;
-      document.getElementById('lbPrevBtn').style.display = hasMultiple ? 'block' : 'none';
-      document.getElementById('lbNextBtn').style.display = hasMultiple ? 'block' : 'none';
-      const title = selectedProduct ? (selectedProduct.codigo + ' - ' + selectedProduct.nombre) : '';
-      const counter = hasMultiple ? ' (' + (currentImgIndex + 1) + ' / ' + currentGallery.length + ')' : '';
-      document.getElementById('lightboxCaption').textContent = title + counter;
-    }
-
-    function changeLightboxImg(step, event) {
-      if (event) event.stopPropagation();
-      currentImgIndex = (currentImgIndex + step + currentGallery.length) % currentGallery.length;
-      updateLightboxView();
-      renderGalleryImage();
-    }
-
-    function closeLightbox(event, force) {
-      if (force || (event && event.target.id === 'lightboxModal')) {
-        document.getElementById('lightboxModal').classList.remove('open');
+      const box = document.getElementById('imageBox');
+      if (currentGallery.length === 0) { box.innerHTML = '<span>IMAGEN NO DISPONIBLE</span>'; return; }
+      const img = document.createElement('img'); img.src = currentGallery[currentImgIndex]; img.onclick = openLightbox;
+      box.innerHTML = ''; box.style.position = 'relative'; box.appendChild(img);
+      if (currentGallery.length > 1) {
+        const st = 'position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; font-weight:bold; z-index:5;';
+        const p = document.createElement('button'); p.innerHTML = '&#9664;'; p.style.cssText = st + 'left:8px;'; p.onclick = (e) => { e.stopPropagation(); currentImgIndex = (currentImgIndex - 1 + currentGallery.length) % currentGallery.length; renderGalleryImage(); };
+        const n = document.createElement('button'); n.innerHTML = '&#9654;'; n.style.cssText = st + 'right:8px;'; n.onclick = (e) => { e.stopPropagation(); currentImgIndex = (currentImgIndex + 1) % currentGallery.length; renderGalleryImage(); };
+        const c = document.createElement('span'); c.textContent = (currentImgIndex + 1) + ' / ' + currentGallery.length; c.style.cssText = 'position:absolute; bottom:6px; right:8px; background:rgba(0,0,0,0.65); color:#fff; font-size:11px; padding:2px 6px; border-radius:4px;';
+        box.append(p, n, c);
       }
     }
 
-    document.addEventListener('keydown', (e) => {
-      const modal = document.getElementById('lightboxModal');
-      if (!modal.classList.contains('open')) return;
-      if (e.key === 'Escape') closeLightbox(null, true);
-      if (e.key === 'ArrowLeft' && currentGallery.length > 1) changeLightboxImg(-1);
-      if (e.key === 'ArrowRight' && currentGallery.length > 1) changeLightboxImg(1);
-    });
-
-
-    function addGalleryControls(container) {
-      const btnStyle = 'position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; font-weight:bold; font-size:16px; padding:0; z-index:5;';
-      const prevBtn = document.createElement('button'); prevBtn.innerHTML = '&#9664;'; prevBtn.style.cssText = btnStyle + 'left:8px;';
-      prevBtn.onclick = (e) => { e.stopPropagation(); currentImgIndex = (currentImgIndex - 1 + currentGallery.length) % currentGallery.length; renderGalleryImage(); };
-      const nextBtn = document.createElement('button'); nextBtn.innerHTML = '&#9654;'; nextBtn.style.cssText = btnStyle + 'right:8px;';
-      nextBtn.onclick = (e) => { e.stopPropagation(); currentImgIndex = (currentImgIndex + 1) % currentGallery.length; renderGalleryImage(); };
-      const counter = document.createElement('span'); counter.textContent = (currentImgIndex + 1) + ' / ' + currentGallery.length;
-      counter.style.cssText = 'position:absolute; bottom:6px; right:8px; background:rgba(0,0,0,0.65); color:#fff; font-size:11px; padding:2px 6px; border-radius:4px;';
-      container.append(prevBtn, nextBtn, counter);
+    function openLightbox() { if (currentGallery.length) { document.getElementById('lightboxModal').classList.add('open'); updateLightboxView(); } }
+    function updateLightboxView() {
+      document.getElementById('lightboxImg').src = currentGallery[currentImgIndex];
+      const mult = currentGallery.length > 1;
+      document.getElementById('lbPrevBtn').style.display = mult ? 'block' : 'none'; document.getElementById('lbNextBtn').style.display = mult ? 'block' : 'none';
+      document.getElementById('lightboxCaption').textContent = (selectedProduct ? selectedProduct.codigo + ' - ' + selectedProduct.nombre : '') + (mult ? ' (' + (currentImgIndex + 1) + ' / ' + currentGallery.length + ')' : '');
     }
+    function changeLightboxImg(step, e) { if (e) e.stopPropagation(); currentImgIndex = (currentImgIndex + step + currentGallery.length) % currentGallery.length; updateLightboxView(); renderGalleryImage(); }
+    function closeLightbox(e, force) { if (force || (e && e.target.id === 'lightboxModal')) document.getElementById('lightboxModal').classList.remove('open'); }
 
     function resetFilters() {
       document.getElementById('rubroSelect').value = ''; updateSubrubros();
-      document.getElementById('marcaSelect').value = ''; updateModelos();
-      document.getElementById('anioInput').value = '';
-      document.getElementById('includeUniversal').checked = false;
-      document.getElementById('searchInput').value = '';
-      document.getElementById('hideZeroPrice').checked = false;
-      applyFilters();
+      document.getElementById('marcaSelect').value = ''; populateMarcas(); updateModelos();
+      document.getElementById('anioInput').value = ''; document.getElementById('includeUniversal').checked = false;
+      document.getElementById('searchInput').value = ''; document.getElementById('hideZeroPrice').checked = false; applyFilters();
     }
 
     let calcVisible = true;
-    document.getElementById('toggleCalcBtn').addEventListener('click', () => {
-      calcVisible = !calcVisible;
-      document.getElementById('calcFields').style.display = calcVisible ? 'flex' : 'none';
-      document.getElementById('toggleCalcBtn').textContent = calcVisible ? '👁️' : '🙈';
-    });
-
+    document.getElementById('toggleCalcBtn').addEventListener('click', () => { calcVisible = !calcVisible; document.getElementById('calcFields').style.display = calcVisible ? 'flex' : 'none'; document.getElementById('toggleCalcBtn').textContent = calcVisible ? '👁️' : '🙈'; });
     if (localStorage.getItem('cat_dto')) document.getElementById('dtoInput').value = localStorage.getItem('cat_dto');
     if (localStorage.getItem('cat_margen')) document.getElementById('margenInput').value = localStorage.getItem('cat_margen');
-    if (localStorage.getItem('cat_iva') === 'true') {
-      document.getElementById('includeIva').checked = true;
-      document.getElementById('ivaNote').textContent = 'Los precios incluyen IVA (21%)';
-    }
+    if (localStorage.getItem('cat_iva') === 'true') { document.getElementById('includeIva').checked = true; document.getElementById('ivaNote').textContent = 'Los precios incluyen IVA (21%)'; }
 
     document.getElementById('dtoInput').addEventListener('input', (e) => { localStorage.setItem('cat_dto', e.target.value); updateCalculator(); });
     document.getElementById('margenInput').addEventListener('input', (e) => { localStorage.setItem('cat_margen', e.target.value); updateCalculator(); });
-    document.getElementById('includeIva').addEventListener('change', (e) => {
-      localStorage.setItem('cat_iva', e.target.checked);
-      document.getElementById('ivaNote').textContent = e.target.checked ? 'Los precios incluyen IVA (21%)' : 'Los precios no incluyen IVA';
-      applyFilters();
-      updateCalculator();
-    });
-
-    document.getElementById('rubroSelect').addEventListener('change', () => {
-      updateSubrubros();
-      populateMarcas();
-      updateModelos();
-      applyFilters();
-    });
-    document.getElementById('subrubroSelect').addEventListener('change', () => {
-      populateMarcas();
-      updateModelos();
-      applyFilters();
-    });
+    document.getElementById('includeIva').addEventListener('change', (e) => { localStorage.setItem('cat_iva', e.target.checked); document.getElementById('ivaNote').textContent = e.target.checked ? 'Los precios incluyen IVA (21%)' : 'Los precios no incluyen IVA'; applyFilters(); updateCalculator(); });
+    document.getElementById('rubroSelect').addEventListener('change', () => { updateSubrubros(); populateMarcas(); updateModelos(); applyFilters(); });
+    document.getElementById('subrubroSelect').addEventListener('change', () => { populateMarcas(); updateModelos(); applyFilters(); });
     document.getElementById('marcaSelect').addEventListener('change', () => { updateModelos(); applyFilters(); });
     document.getElementById('modeloSelect').addEventListener('change', applyFilters);
     document.getElementById('anioInput').addEventListener('input', applyFilters);
     document.getElementById('includeUniversal').addEventListener('change', applyFilters);
     document.getElementById('hideZeroPrice').addEventListener('change', applyFilters);
     document.getElementById('searchInput').addEventListener('input', applyFilters);
-        // Navegación con flechas Arriba y Abajo del teclado por la tabla
-    document.addEventListener('keydown', (e) => {
-      const modal = document.getElementById('lightboxModal');
-      if (modal && modal.classList.contains('open')) return; // Si está abierta la foto grande, no mueve la tabla
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
 
-      // Si el usuario está parado en un desplegable (select) o input numérico, dejamos su comportamiento normal
-      const tag = document.activeElement.tagName;
-      if (tag === 'SELECT' || tag === 'INPUT' && document.activeElement.type === 'number') return;
-
-      const rows = Array.from(document.querySelectorAll('#tableBody tr'));
-      if (rows.length === 0) return;
-
-      e.preventDefault(); // Evita que toda la página salte brusco
-      let currentIndex = rows.findIndex(r => r.classList.contains('selected'));
-
-      if (e.key === 'ArrowDown') {
-        currentIndex = (currentIndex < rows.length - 1) ? currentIndex + 1 : 0;
-      } else {
-        currentIndex = (currentIndex > 0) ? currentIndex - 1 : rows.length - 1;
-      }
-
-      const targetRow = rows[currentIndex];
-      targetRow.click(); // Selecciona el artículo, carga su foto y actualiza precios
-      targetRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // Mantiene la fila visible
-    });
-
-        // Botón de WhatsApp dinámico (incluye el código del repuesto seleccionado si hay uno)
     const WHATSAPP_NUM = "5491124005409";
     document.getElementById('waLink').addEventListener('click', (e) => {
       e.preventDefault();
-      let msg = "Hola! Te consulto desde el catálogo web SINFRON WEB.";
-      if (selectedProduct) {
-        msg = `Hola! Te consulto por el artículo *${selectedProduct.codigo}* (${selectedProduct.nombre}).`;
-      }
-           window.open("https://wa." + "me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
+      const msg = selectedProduct ? `Hola! Te consulto por el artículo *${selectedProduct.codigo}* (${selectedProduct.nombre}).` : "Hola! Te consulto desde el catálogo web SINFRON WEB.";
+      window.open("https://wa." + "me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
     });
-    loadData();
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('lightboxModal');
+      if (modal.classList.contains('open')) {
+        if (e.key === 'Escape') closeLightbox(null, true);
+        if (e.key === 'ArrowLeft' && currentGallery.length > 1) changeLightboxImg(-1);
+        if (e.key === 'ArrowRight' && currentGallery.length > 1) changeLightboxImg(1);
+        return;
+      }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const tag = document.activeElement.tagName;
+      if (tag === 'SELECT' || (tag === 'INPUT' && document.activeElement.type === 'number')) return;
+      const rows = Array.from(document.querySelectorAll('#tableBody tr'));
+      if (!rows.length) return;
+      e.preventDefault();
+      let idx = rows.findIndex(r => r.classList.contains('selected'));
+      idx = (e.key === 'ArrowDown') ? (idx < rows.length - 1 ? idx + 1 : 0) : (idx > 0 ? idx - 1 : rows.length - 1);
+      rows[idx].click(); rows[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+
+    checkSession();
   </script>
 </body>
 </html>
