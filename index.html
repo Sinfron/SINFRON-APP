@@ -38,6 +38,8 @@
     .contact-item { display: flex; align-items: center; gap: 5px; text-decoration: none; color: #cbd5e1; }
     .contact-item:hover { color: #eab308; }
     .wa-btn { background-color: #22c55e; color: #000 !important; font-weight: bold; padding: 5px 12px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .cart-header-btn { background: #eab308; color: #000; font-weight: bold; border: none; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .cart-header-btn:hover { background: #ca8a04; }
     .profile-btn { background-color: #1e293b; color: #eab308; border: 1px solid #eab308; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
     .profile-btn:hover { background-color: #334155; }
     .logout-btn { background-color: #334155; color: #f87171; border: 1px solid #475569; padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
@@ -65,17 +67,24 @@
     .price-cell { font-weight: bold; white-space: nowrap; }
     .badge-nuevo { background-color: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; letter-spacing: 0.5px; display: inline-block; vertical-align: middle; }
     .badge-reingreso { background-color: #0284c7; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; letter-spacing: 0.5px; display: inline-block; vertical-align: middle; }
-    .preview-panel { width: 340px; background-color: #111418; border-left: 1px solid #334155; padding: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
+    .preview-panel { width: 340px; background-color: #111418; border-left: 1px solid #334155; padding: 16px 16px 0 16px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
     .image-box { width: 100%; height: 210px; background-color: #fff; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; color: #64748b; padding: 8px; flex-shrink: 0; }
     .image-box img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
     .detail-code { color: #eab308; font-family: monospace; font-size: 1.1rem; font-weight: bold; margin-bottom: 4px; }
     .detail-name { font-size: 0.95rem; margin-bottom: 6px; line-height: 1.35; }
     .detail-meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; }
     .detail-price { font-size: 1.4rem; font-weight: bold; color: #4ade80; margin-bottom: 4px; }
-    .apps-box { width: 100%; text-align: left; background-color: #1e293b; border-radius: 6px; padding: 10px; font-size: 0.82rem; display: none; margin-top: 8px; }
+    .apps-box { width: 100%; text-align: left; background-color: #1e293b; border-radius: 6px; padding: 10px; font-size: 0.82rem; display: none; margin-top: 8px; margin-bottom: 12px; }
     .apps-title { color: #eab308; font-weight: bold; margin-bottom: 6px; font-size: 0.85rem; }
     .app-item { padding: 4px 0; border-bottom: 1px solid #334155; color: #e2e8f0; }
     .app-spec { color: #94a3b8; font-style: italic; display: block; font-size: 0.78rem; }
+    .add-cart-box { position: sticky; bottom: 0; width: 100%; background: #111418; border-top: 2px solid #eab308; padding: 12px 0; margin-top: auto; display: none; gap: 8px; align-items: center; justify-content: center; z-index: 20; }
+    .add-cart-box.visible { display: flex; }
+    .cart-qty-input { width: 72px !important; text-align: center; font-weight: bold; font-size: 1rem; padding: 7px 6px !important; }
+    .add-cart-btn { flex: 1; background: #eab308; color: #000; font-weight: bold; border: none; padding: 8px 10px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+    .add-cart-btn:hover { background: #ca8a04; }
+    .cart-item-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 0.88rem; }
+    .cart-mini-btn { background: #334155; color: #fff; border: 1px solid #475569; width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-weight: bold; }
     .calc-bar { background-color: #0b0e11; border-top: 2px solid #334155; padding: 8px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .calc-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     .eye-btn { background-color: #334155; color: #fff; border: 1px solid #475569; padding: 6px 10px; border-radius: 4px; font-size: 1rem; cursor: pointer; }
@@ -134,6 +143,22 @@
     </div>
   </div>
 
+  <div class="profile-modal" id="cartModal" onclick="if(event.target.id==='cartModal') closeCartModal()">
+    <div class="profile-card" style="max-width: 540px;">
+      <button onclick="closeCartModal()" style="position:absolute; top:14px; right:16px; background:none; border:none; color:#94a3b8; font-size:1.2rem; cursor:pointer;">&#10006;</button>
+      <h3>🛒 Mi Pedido Actual</h3>
+      <div id="cartItemsList" style="max-height: 45vh; overflow-y: auto; margin-bottom: 12px;"></div>
+      <div id="cartTotalBox" style="text-align: right; font-size: 1.15rem; font-weight: bold; color: #4ade80; margin-bottom: 12px;"></div>
+      <div class="prof-field"><label>Observaciones (Transporte / Retira / Aclaraciones)</label><input type="text" id="cartObsInput" placeholder="Ej: Enviar por Vía Cargo / Retira mañana"></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+        <button class="action-btn" style="flex:1; background:#22c55e;" onclick="sendCartWhatsApp()">📲 Enviar por WhatsApp</button>
+        <button class="action-btn" style="background:#38bdf8;" onclick="copyCartText()">📋 Copiar Lista</button>
+        <button class="logout-btn" onclick="clearCart()">Vaciar</button>
+      </div>
+      <div class="prof-msg" id="cartMsg"></div>
+    </div>
+  </div>
+
   <header>
     <div class="brand-area">
       <img src="logo.jpg" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
@@ -146,6 +171,7 @@
       <span class="contact-item">📍 Boqueron 1367, Lomas de Zamora</span>
       <a href="mailto:accsinfron@gmail.com" class="contact-item">✉️ accsinfron@gmail.com</a>
       <a href="#" id="waLink" class="wa-btn">💬 WhatsApp</a>
+      <button class="cart-header-btn" id="openCartBtn" onclick="openCartModal()">🛒 Pedido (0)</button>
       <button class="profile-btn" id="openProfileBtn" onclick="openProfile()">👤 Mi Perfil</button>
       <button class="logout-btn" id="logoutBtn">Salir</button>
     </div>
@@ -185,6 +211,10 @@
       <div class="apps-box" id="appsBox">
         <div class="apps-title">APLICACIONES COMPATIBLES:</div>
         <div id="appsList"></div>
+      </div>
+      <div class="add-cart-box" id="addCartBox">
+        <input type="number" id="cartQtyInput" class="cart-qty-input" value="1" min="1" max="999">
+        <button class="add-cart-btn" onclick="addSelectedToCart()">🛒 Agregar</button>
       </div>
     </div>
   </div>
@@ -237,7 +267,6 @@
       if (!rawInput.includes('@')) {
         authEmail = rawInput + '@sinfron.local';
       } else {
-        // Si ingresó con email real, busca si está asociado a un CUIT en perfiles
         const { data: resolvedEmail } = await sb.rpc('buscar_login_por_email', { correo_input: rawInput });
         if (resolvedEmail) authEmail = resolvedEmail;
       }
@@ -321,14 +350,8 @@
       if (p1 !== p2) { msgEl.style.color = '#f87171'; msgEl.textContent = 'Las contraseñas nuevas no coinciden.'; return; }
 
       msgEl.style.color = '#94a3b8'; msgEl.textContent = 'Verificando contraseña actual...';
-
-      // Verifica que la contraseña actual sea válida antes de permitir el cambio
       const { error: authErr } = await sb.auth.signInWithPassword({ email: currentUser.email, password: currPass });
-      if (authErr) {
-        msgEl.style.color = '#f87171';
-        msgEl.textContent = 'La contraseña actual es incorrecta.';
-        return;
-      }
+      if (authErr) { msgEl.style.color = '#f87171'; msgEl.textContent = 'La contraseña actual es incorrecta.'; return; }
 
       msgEl.textContent = 'Actualizando contraseña...';
       const { error } = await sb.auth.updateUser({ password: p1 });
@@ -340,7 +363,6 @@
         document.getElementById('newPass2').value = '';
       }
     }
-
     async function loadDataFromSupabase() {
       const statusEl = document.getElementById('statusText');
       statusEl.textContent = 'Cargando catálogo...';
@@ -390,6 +412,7 @@
       statusEl.textContent = 'Base activa: ' + allProducts.length.toLocaleString('es-AR') + ' artículos';
       populateRubros(); populateMarcas(); applyFilters();
     }
+
     function formatMoney(num) { return '$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function getEffectivePrice(basePrice) { return document.getElementById('includeIva').checked ? basePrice * 1.21 : basePrice; }
 
@@ -513,6 +536,8 @@
 
     let currentGallery = [], currentImgIndex = 0;
     function showPreview(item) {
+      document.getElementById('addCartBox').classList.add('visible');
+      document.getElementById('cartQtyInput').value = 1;
       document.getElementById('detailCode').textContent = item.codigo;
       let badgeHtml = '';
       if (item.estado === 'N') badgeHtml = ' <span class="badge-nuevo">¡NUEVO!</span>';
@@ -581,13 +606,92 @@
     document.getElementById('includeUniversal').addEventListener('change', applyFilters);
     document.getElementById('hideZeroPrice').addEventListener('change', applyFilters);
     document.getElementById('searchInput').addEventListener('input', applyFilters);
-
     const WHATSAPP_NUM = "5491124005409";
     document.getElementById('waLink').addEventListener('click', (e) => {
       e.preventDefault();
       const msg = selectedProduct ? `Hola! Te consulto por el artículo *${selectedProduct.codigo}* (${selectedProduct.nombre}).` : "Hola! Te consulto desde el catálogo web SINFRON WEB.";
       window.open("https://wa." + "me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
     });
+
+    // Sistema de Pedido / Carrito
+    let cartItems = JSON.parse(localStorage.getItem('sinfron_cart') || '[]');
+    function saveCartStorage() {
+      localStorage.setItem('sinfron_cart', JSON.stringify(cartItems));
+      const totalUnits = cartItems.reduce((acc, it) => acc + it.qty, 0);
+      document.getElementById('openCartBtn').textContent = `🛒 Pedido (${totalUnits})`;
+    }
+    saveCartStorage();
+
+    function addSelectedToCart() {
+      if (!selectedProduct) return;
+      const qty = Math.max(1, parseInt(document.getElementById('cartQtyInput').value) || 1);
+      const existing = cartItems.find(it => it.codigo === selectedProduct.codigo);
+      if (existing) existing.qty += qty;
+      else cartItems.push({ codigo: selectedProduct.codigo, nombre: selectedProduct.nombre, precioNum: selectedProduct.precioNum, qty });
+      saveCartStorage();
+      const btn = document.querySelector('.add-cart-btn');
+      btn.textContent = '✅ ¡Agregado!'; btn.style.background = '#22c55e';
+      setTimeout(() => { btn.textContent = '🛒 Agregar'; btn.style.background = '#eab308'; }, 900);
+    }
+
+    function openCartModal() { renderCartModal(); document.getElementById('cartMsg').textContent = ''; document.getElementById('cartModal').classList.add('open'); }
+    function closeCartModal() { document.getElementById('cartModal').classList.remove('open'); }
+
+    function renderCartModal() {
+      const listEl = document.getElementById('cartItemsList'), totalEl = document.getElementById('cartTotalBox');
+      if (cartItems.length === 0) { listEl.innerHTML = '<p style="color:#94a3b8; text-align:center;">Todavía no agregaste artículos al pedido.</p>'; totalEl.textContent = ''; return; }
+      let total = 0;
+      listEl.innerHTML = cartItems.map((it, idx) => {
+        const unit = getEffectivePrice(it.precioNum), sub = unit * it.qty; total += sub;
+        return `<div class="cart-item-row">
+          <div style="flex:1; text-align:left;"><strong style="color:#eab308;">${it.codigo}</strong> - ${it.nombre}<div style="font-size:0.78rem; color:#94a3b8;">Unit: ${formatMoney(unit)}</div></div>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <button class="cart-mini-btn" onclick="changeCartQty(${idx}, -1)">-</button>
+            <strong style="min-width:22px; text-align:center;">${it.qty}</strong>
+            <button class="cart-mini-btn" onclick="changeCartQty(${idx}, 1)">+</button>
+            <button class="cart-mini-btn" style="color:#f87171;" onclick="removeCartItem(${idx})">🗑️</button>
+          </div>
+          <div style="min-width:95px; text-align:right; font-weight:bold;">${formatMoney(sub)}</div>
+        </div>`;
+      }).join('');
+      const ivaTag = document.getElementById('includeIva').checked ? '(IVA incluido)' : '(+ IVA)';
+      totalEl.textContent = `Total Lista ${ivaTag}: ${formatMoney(total)}`;
+    }
+
+    function changeCartQty(idx, delta) { cartItems[idx].qty += delta; if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1); saveCartStorage(); renderCartModal(); }
+    function removeCartItem(idx) { cartItems.splice(idx, 1); saveCartStorage(); renderCartModal(); }
+    function clearCart() { if (confirm('¿Vaciar todo el pedido actual?')) { cartItems = []; saveCartStorage(); renderCartModal(); } }
+
+    function buildCartMessage() {
+      const nro = document.getElementById('profNro').value || '';
+      const razon = document.getElementById('profRazon').value || '';
+      const cuit = document.getElementById('profCuit').value || '';
+      const dir = document.getElementById('profDir').value || '';
+      const obs = document.getElementById('cartObsInput').value.trim();
+
+      let lines = ['*NUEVO PEDIDO WEB - SINFRON*'];
+      if (razon || nro) lines.push(`*Cliente:* ${nro !== 'Sin asignar' ? '#' + nro + ' - ' : ''}${razon}${cuit ? ' (CUIT: ' + cuit + ')' : ''}`);
+      if (dir) lines.push(`*Dirección:* ${dir}`);
+      lines.push('-------------------------');
+
+      cartItems.forEach(it => {
+        lines.push(`• *${it.qty}x* ${it.codigo} - ${it.nombre}`);
+      });
+      lines.push('-------------------------');
+      if (obs) lines.push(`*Obs:* ${obs}`);
+      return lines.join('\n');
+    }
+
+    function sendCartWhatsApp() {
+      if (!cartItems.length) return;
+      window.open("https://wa." + "me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(buildCartMessage()), "_blank");
+    }
+
+    function copyCartText() {
+      if (!cartItems.length) return;
+      navigator.clipboard.writeText(buildCartMessage());
+      const m = document.getElementById('cartMsg'); m.style.color = '#4ade80'; m.textContent = '✅ Pedido copiado al portapapeles. Ya podés pegarlo donde quieras.';
+    }
 
     document.addEventListener('keydown', (e) => {
       const modal = document.getElementById('lightboxModal');
