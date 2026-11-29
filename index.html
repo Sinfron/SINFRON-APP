@@ -699,22 +699,30 @@
     function renderCartModal() {
       const listEl = document.getElementById('cartItemsList'), totalEl = document.getElementById('cartTotalBox');
       if (cartItems.length === 0) { listEl.innerHTML = '<p style="color:#94a3b8; text-align:center;">Todavía no agregaste artículos al pedido.</p>'; totalEl.textContent = ''; return; }
+      
+      const dto = parseFloat(document.getElementById('dtoInput').value) || 0;
       let total = 0;
+
       listEl.innerHTML = cartItems.map((it, idx) => {
-        const unit = getEffectivePrice(it.precioNum), sub = unit * it.qty; total += sub;
+        const listaUnit = getEffectivePrice(it.precioNum);
+        const costoUnit = listaUnit * (1 - dto / 100);
+        const sub = costoUnit * it.qty;
+        total += sub;
         return `<div class="cart-item-row">
-          <div style="flex:1; text-align:left;"><strong style="color:#eab308;">${it.codigo}</strong> - ${it.nombre}<div style="font-size:0.78rem; color:#94a3b8;">Unit: ${formatMoney(unit)}</div></div>
+          <div style="flex:1; text-align:left;"><strong style="color:#eab308;">${it.codigo}</strong> - ${it.nombre}<div style="font-size:0.78rem; color:#94a3b8;">Costo unit (Dto ${dto}%): ${formatMoney(costoUnit)}</div></div>
           <div style="display:flex; align-items:center; gap:5px;">
             <button class="cart-mini-btn" onclick="changeCartQty(${idx}, -1)">-</button>
             <strong style="min-width:22px; text-align:center;">${it.qty}</strong>
             <button class="cart-mini-btn" onclick="changeCartQty(${idx}, 1)">+</button>
             <button class="cart-mini-btn" style="color:#f87171;" onclick="removeCartItem(${idx})">🗑️</button>
           </div>
-          <div style="min-width:95px; text-align:right; font-weight:bold;">${formatMoney(sub)}</div>
+          <div style="min-width:95px; text-align:right; font-weight:bold; color:#38bdf8;">${formatMoney(sub)}</div>
         </div>`;
       }).join('');
+
       const ivaTag = document.getElementById('includeIva').checked ? '(IVA incluido)' : '(+ IVA)';
-      totalEl.textContent = `Total Lista ${ivaTag}: ${formatMoney(total)}`;
+      totalEl.style.color = '#38bdf8';
+      totalEl.textContent = `Total Costo Neto ${ivaTag}: ${formatMoney(total)}`;
     }
 
     function changeCartQty(idx, delta) { cartItems[idx].qty += delta; if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1); saveCartStorage(); renderCartModal(); }
