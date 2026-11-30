@@ -159,6 +159,7 @@
       <div id="cartTotalBox" style="text-align: right; font-size: 1.15rem; font-weight: bold; color: #4ade80; margin-bottom: 12px;"></div>
       <div class="prof-field"><label>Observaciones (Transporte / Retira / Aclaraciones)</label><input type="text" id="cartObsInput"></div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+        <button class="action-btn" id="sendDirectBtn" style="width:100%; padding:10px; font-size:1rem; margin-bottom:4px;" onclick="sendCartDirectEmail()">📩 Enviar Pedido Directo (sin abrir pestañas)</button>
         <button class="action-btn" style="flex:1; background:#22c55e;" onclick="sendCartWhatsApp()">📲 Enviar por WhatsApp</button>
         <button class="action-btn" style="background:#38bdf8;" onclick="copyCartText()">📋 Copiar Lista</button>
         <button class="logout-btn" onclick="clearCart()">Vaciar</button>
@@ -759,6 +760,51 @@
       if (!cartItems.length) return;
       navigator.clipboard.writeText(buildCartMessage());
       const m = document.getElementById('cartMsg'); m.style.color = '#4ade80'; m.textContent = '✅ Pedido copiado al portapapeles. Ya podés pegarlo donde quieras.';
+    }
+        const PEDIDOS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwMlZlMKxEYb_hTqdvYNzhm1YkvrL1NrJfVThfo6BbJsEGeTWTnXfw5AIwgC4c-i5WD/exec";
+
+    async function sendCartDirectEmail() {
+      if (!cartItems.length) return;
+      const btn = document.getElementById('sendDirectBtn');
+      const msgEl = document.getElementById('cartMsg');
+      btn.disabled = true;
+      btn.textContent = '⏳ Enviando pedido...';
+      msgEl.textContent = '';
+
+      const nro = document.getElementById('profNro').value || '';
+      const razon = document.getElementById('profRazon').value || '';
+      const cuit = document.getElementById('profCuit').value || '';
+      const clienteStr = `${nro !== 'Sin asignar' ? '#' + nro + ' - ' : ''}${razon}${cuit ? ' (CUIT: ' + cuit + ')' : ''}`;
+      const detalleLines = cartItems.map(it => `• ${it.qty}x ${it.codigo} - ${it.nombre}`).join('\n');
+
+      const payload = {
+        cliente: clienteStr,
+        direccion: document.getElementById('profDir').value.trim(),
+        telefono: document.getElementById('profTel').value.trim(),
+        email: document.getElementById('profEmail').value.trim(),
+        detalle: detalleLines,
+        obs: document.getElementById('cartObsInput').value.trim()
+      };
+
+      try {
+        await fetch(PEDIDOS_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        msgEl.style.color = '#4ade80';
+        msgEl.textContent = '✅ ¡Pedido enviado! Ya lo recibimos por correo en Sin Fronteras.';
+        cartItems = [];
+        saveCartStorage();
+        setTimeout(() => { renderCartModal(); }, 1800);
+      } catch (e) {
+        msgEl.style.color = '#f87171';
+        msgEl.textContent = '❌ Error al enviar. Probá con WhatsApp o Copiar Lista.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📩 Enviar Pedido Directo (sin abrir pestañas)';
+      }
     }
 
     // Exportador a Excel (.xlsx) con aclaración de IVA
