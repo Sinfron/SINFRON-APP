@@ -112,6 +112,27 @@
     .lb-prev { left: 20px; }
     .lb-next { right: 20px; }
     .lb-caption { color: #e2e8f0; margin-top: 12px; font-size: 0.95rem; text-align: center; }
+        @media (max-width: 768px) {
+      body { height: auto; min-height: 100vh; overflow-y: auto; }
+      header { padding: 10px 12px; gap: 8px; }
+      .brand { font-size: 1.15rem; }
+      .contact-bar { width: 100%; justify-content: space-between; font-size: 0.78rem; gap: 6px; }
+      .filters { padding: 8px 12px; }
+      select, input[type="text"] { width: 100%; min-width: 0; font-size: 16px; }
+      input[type="number"] { width: 110px; font-size: 16px; }
+      .main-container { flex-direction: column; overflow: visible; }
+      .table-wrapper { max-height: 52vh; border-bottom: 2px solid #eab308; }
+      th, td { padding: 8px 6px; font-size: 0.84rem; }
+      th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display: none; }
+      .preview-panel { width: 100%; border-left: none; padding: 14px 12px 0 12px; overflow: visible; }
+      .image-box { height: 190px; }
+      .add-cart-box { padding: 10px; background: #0f172a; }
+      .calc-bar { padding: 10px 12px; flex-direction: column; align-items: stretch; }
+      .calc-fields { gap: 8px; justify-content: space-between; }
+      .calc-group { font-size: 0.82rem; }
+      .calc-val { min-width: 90px; font-size: 0.9rem; padding: 4px 6px; }
+      .calc-right { justify-content: space-between; width: 100%; margin-top: 6px; border-top: 1px solid #334155; padding-top: 8px; }
+    }
   </style>
 </head>
 <body>
