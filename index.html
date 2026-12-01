@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sinfron Web</title>
-<link rel="icon" type="image/png" href="icon.png">
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
   <script>
     document.write('<scr' + 'ipt src="https://cdn.jsdelivr.' + 'net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
     document.write('<scr' + 'ipt src="https://cdn.sheetjs.' + 'com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></scr' + 'ipt>');
@@ -73,6 +73,7 @@
     tbody tr.selected { background-color: #fde047; font-weight: 600; }
     .code-cell { font-family: monospace; font-weight: bold; color: #0369a1; white-space: nowrap; }
     .price-cell { font-weight: bold; white-space: nowrap; }
+    .origin-cell { font-size: 0.82rem; font-weight: 600; color: #475569; white-space: nowrap; }
     .badge-nuevo { background-color: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; letter-spacing: 0.5px; display: inline-block; vertical-align: middle; }
     .badge-reingreso { background-color: #0284c7; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; letter-spacing: 0.5px; display: inline-block; vertical-align: middle; }
     .preview-panel { width: 340px; background-color: #111418; border-left: 1px solid #334155; padding: 16px 16px 0 16px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; }
@@ -80,7 +81,8 @@
     .image-box img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
     .detail-code { color: #eab308; font-family: monospace; font-size: 1.1rem; font-weight: bold; margin-bottom: 4px; }
     .detail-name { font-size: 0.95rem; margin-bottom: 6px; line-height: 1.35; }
-    .detail-meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; }
+    .detail-meta { font-size: 0.8rem; color: #94a3b8; margin-bottom: 4px; }
+    .detail-origin { font-size: 0.82rem; color: #38bdf8; font-weight: bold; margin-bottom: 8px; }
     .detail-price { font-size: 1.4rem; font-weight: bold; color: #4ade80; margin-bottom: 4px; }
     .apps-box { width: 100%; text-align: left; background-color: #1e293b; border-radius: 6px; padding: 10px; font-size: 0.82rem; display: none; margin-top: 8px; margin-bottom: 12px; }
     .apps-title { color: #eab308; font-weight: bold; margin-bottom: 6px; font-size: 0.85rem; }
@@ -112,7 +114,8 @@
     .lb-prev { left: 20px; }
     .lb-next { right: 20px; }
     .lb-caption { color: #e2e8f0; margin-top: 12px; font-size: 0.95rem; text-align: center; }
-        @media (max-width: 768px) {
+
+    @media (max-width: 768px) {
       body { height: auto; min-height: 100vh; overflow-y: auto; }
       header { padding: 10px 12px; gap: 8px; }
       .brand { font-size: 1.15rem; }
@@ -123,7 +126,7 @@
       .main-container { flex-direction: column; overflow: visible; }
       .table-wrapper { max-height: 52vh; border-bottom: 2px solid #eab308; }
       th, td { padding: 8px 6px; font-size: 0.84rem; }
-      th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display: none; }
+      th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4), th:nth-child(5), td:nth-child(5) { display: none; }
       .preview-panel { width: 100%; border-left: none; padding: 14px 12px 0 12px; overflow: visible; }
       .image-box { height: 190px; }
       .add-cart-box { padding: 10px; background: #0f172a; }
@@ -177,7 +180,7 @@
       <button onclick="closeCartModal()" style="position:absolute; top:14px; right:16px; background:none; border:none; color:#94a3b8; font-size:1.2rem; cursor:pointer;">&#10006;</button>
       <h3>🛒 Mi Pedido Actual</h3>
       <div id="cartItemsList" style="max-height: 45vh; overflow-y: auto; margin-bottom: 12px;"></div>
-      <div id="cartTotalBox" style="text-align: right; font-size: 1.15rem; font-weight: bold; color: #4ade80; margin-bottom: 12px;"></div>
+      <div id="cartTotalBox" style="text-align: right; font-size: 1.15rem; font-weight: bold; color: #38bdf8; margin-bottom: 12px;"></div>
       <div class="prof-field"><label>Observaciones (Transporte / Retira / Aclaraciones)</label><input type="text" id="cartObsInput"></div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
         <button class="action-btn" id="sendDirectBtn" style="width:100%; padding:10px; font-size:1rem; margin-bottom:4px;" onclick="sendCartDirectEmail()">📩 Enviar Pedido Directo (sin abrir pestañas)</button>
@@ -200,10 +203,11 @@
       </div>
     </div>
   </div>
-    <div class="update-banner" id="updateBanner">
+  <div class="update-banner" id="updateBanner">
     <span>⚠️ ¡Se actualizó la lista de precios y artículos!</span>
     <button onclick="reloadCatalogNow()">🔄 Actualizar ahora</button>
   </div>
+
   <header>
     <div class="brand-area">
       <img src="logo.jpg" alt="Logo" class="brand-logo" onerror="this.style.display='none'">
@@ -226,7 +230,7 @@
     <div class="filter-row">
       <select id="rubroSelect"><option value="">Todos los Rubros</option></select>
       <select id="subrubroSelect"><option value="">Todos los Subrubros</option></select>
-      <input type="text" id="searchInput" placeholder="Buscar por Código, Descripción o Especificación...">
+      <input type="text" id="searchInput" placeholder="Buscar por Código, Descripción, Marca/Origen o Vehículo...">
     </div>
     <div class="filter-row">
       <select id="marcaSelect"><option value="">Todas las Marcas</option></select>
@@ -242,7 +246,7 @@
   <div class="main-container">
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>Código</th><th>Descripción</th><th>Rubro</th><th>Subrubro</th><th class="right">Precio</th></tr></thead>
+        <thead><tr><th>Código</th><th>Descripción</th><th>Rubro</th><th>Subrubro</th><th>Marca / Origen</th><th class="right">Precio</th></tr></thead>
         <tbody id="tableBody"></tbody>
       </table>
     </div>
@@ -251,6 +255,7 @@
       <div class="detail-code" id="detailCode">-</div>
       <div class="detail-name" id="detailName">Seleccioná un artículo de la lista</div>
       <div class="detail-meta" id="detailMeta"></div>
+      <div class="detail-origin" id="detailOrigin"></div>
       <div class="detail-price" id="detailPrice"></div>
       <div id="detailSellPrice" style="font-size: 1.15rem; font-weight: bold; color: #38bdf8; margin-bottom: 10px;"></div>
       <div class="apps-box" id="appsBox">
@@ -428,14 +433,15 @@
           const imagen = (row.imagen || '').trim();
           const vehiculos = parseVehicles((row.vehiculos || '').trim());
           const estado = (row.estado || '').trim().toUpperCase();
+          const marcaOrigen = (row.marca_origen || '').trim();
           const precioRaw = (row.precio || '0').toString().trim();
           let precioNum = parseFloat(precioRaw.replace(/\./g, '').replace(',', '.')) || 0;
           const vehSearchText = vehiculos.map(v => `${v.marca} ${v.modelo} ${v.spec}`).join(' ').toLowerCase();
-          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen, vehiculos, vehSearchText, estado });
+          allProducts.push({ codigo, nombre, rubro, subrubro, precioNum, imagen, vehiculos, vehSearchText, estado, marcaOrigen });
         });
       }
 
-      const first = await sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos,estado').range(0, step - 1);
+      const first = await sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos,estado,marca_origen').range(0, step - 1);
       if (first.error) { statusEl.textContent = 'Error al cargar datos: ' + first.error.message; return; }
       if (first.data && first.data.length > 0) {
         processBatch(first.data); populateRubros(); populateMarcas(); applyFilters();
@@ -447,7 +453,7 @@
         const promises = [];
         for (let i = 0; i < 5; i++) {
           const start = offset + i * step;
-          promises.push(sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos,estado').range(start, start + step - 1));
+          promises.push(sb.from('articulos').select('codigo,nombre,rubro,subrubro,precio,imagen,vehiculos,estado,marca_origen').range(start, start + step - 1));
         }
         const results = await Promise.all(promises);
         keepGoing = false;
@@ -538,7 +544,6 @@
       const select = document.getElementById('modeloSelect'); select.innerHTML = '<option value="">Todos los Modelos</option>';
       [...set].sort().forEach(mod => { const o = document.createElement('option'); o.value = mod; o.textContent = mod; select.appendChild(o); });
     }
-
     function highlightActiveFilters() {
       const ids = ['rubroSelect', 'subrubroSelect', 'marcaSelect', 'modeloSelect', 'anioInput'];
       let activeCount = 0;
@@ -575,7 +580,7 @@
           else if (!p.vehiculos.some(v => (!marca || v.marca === marca) && (!modelo || v.modelo === modelo) && (!anio || ((v.from === null || anio >= v.from) && (v.to === null || anio <= v.to))))) return false;
         }
         if (searchTerms.length > 0) {
-          const text = (p.codigo + " " + p.nombre + " " + p.vehSearchText).toLowerCase();
+          const text = (p.codigo + " " + p.nombre + " " + p.marcaOrigen + " " + p.vehSearchText).toLowerCase();
           for (let term of searchTerms) { if (!text.includes(term)) return false; }
         }
         return true;
@@ -586,8 +591,8 @@
       document.getElementById('tableBody').innerHTML = '';
       appendNextBatch();
     }
-    let renderedCount = 0;
 
+    let renderedCount = 0;
     function appendNextBatch() {
       if (renderedCount >= lastFilteredProducts.length) return;
       const nextSlice = lastFilteredProducts.slice(renderedCount, renderedCount + MAX_ROWS);
@@ -603,19 +608,17 @@
         else if (item.estado === 'I') td2.innerHTML += '<span class="badge-reingreso">REINGRESO</span>';
         const td3 = document.createElement('td'); td3.textContent = item.rubro;
         const td4 = document.createElement('td'); td4.textContent = item.subrubro;
-        const td5 = document.createElement('td'); td5.className = 'right price-cell'; td5.textContent = formatMoney(getEffectivePrice(item.precioNum));
-        tr.append(td1, td2, td3, td4, td5);
+        const td5 = document.createElement('td'); td5.className = 'origin-cell'; td5.textContent = item.marcaOrigen;
+        const td6 = document.createElement('td'); td6.className = 'right price-cell'; td6.textContent = formatMoney(getEffectivePrice(item.precioNum));
+        tr.append(td1, td2, td3, td4, td5, td6);
         tr.onclick = () => { document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected')); tr.classList.add('selected'); selectedProduct = item; showPreview(item); updateCalculator(); };
         tbody.appendChild(tr);
       });
     }
 
     document.querySelector('.table-wrapper').addEventListener('scroll', function () {
-      if (this.scrollTop + this.clientHeight >= this.scrollHeight - 250) {
-        appendNextBatch();
-      }
+      if (this.scrollTop + this.clientHeight >= this.scrollHeight - 250) appendNextBatch();
     });
-
     let currentGallery = [], currentImgIndex = 0;
     function showPreview(item) {
       document.getElementById('addCartBox').classList.add('visible');
@@ -626,6 +629,8 @@
       else if (item.estado === 'I') badgeHtml = ' <span class="badge-reingreso">REINGRESO</span>';
       document.getElementById('detailName').innerHTML = item.nombre + badgeHtml;
       document.getElementById('detailMeta').textContent = item.rubro + " > " + item.subrubro;
+      document.getElementById('detailOrigin').textContent = item.marcaOrigen ? ('Marca / Origen: ' + item.marcaOrigen) : '';
+
       const appsBox = document.getElementById('appsBox'), appsList = document.getElementById('appsList');
       if (item.vehiculos.length > 0) {
         appsBox.style.display = 'block';
@@ -695,7 +700,6 @@
       window.open("https://wa." + "me/" + WHATSAPP_NUM + "?text=" + encodeURIComponent(msg), "_blank");
     });
 
-    // Sistema de Pedido / Carrito
     let cartItems = JSON.parse(localStorage.getItem('sinfron_cart') || '[]');
     function saveCartStorage() {
       localStorage.setItem('sinfron_cart', JSON.stringify(cartItems));
@@ -722,15 +726,12 @@
     function renderCartModal() {
       const listEl = document.getElementById('cartItemsList'), totalEl = document.getElementById('cartTotalBox');
       if (cartItems.length === 0) { listEl.innerHTML = '<p style="color:#94a3b8; text-align:center;">Todavía no agregaste artículos al pedido.</p>'; totalEl.textContent = ''; return; }
-      
       const dto = parseFloat(document.getElementById('dtoInput').value) || 0;
       let total = 0;
-
       listEl.innerHTML = cartItems.map((it, idx) => {
         const listaUnit = getEffectivePrice(it.precioNum);
         const costoUnit = listaUnit * (1 - dto / 100);
-        const sub = costoUnit * it.qty;
-        total += sub;
+        const sub = costoUnit * it.qty; total += sub;
         return `<div class="cart-item-row">
           <div style="flex:1; text-align:left;"><strong style="color:#eab308;">${it.codigo}</strong> - ${it.nombre}<div style="font-size:0.78rem; color:#94a3b8;">Costo unit (Dto ${dto}%): ${formatMoney(costoUnit)}</div></div>
           <div style="display:flex; align-items:center; gap:5px;">
@@ -742,9 +743,7 @@
           <div style="min-width:95px; text-align:right; font-weight:bold; color:#38bdf8;">${formatMoney(sub)}</div>
         </div>`;
       }).join('');
-
       const ivaTag = document.getElementById('includeIva').checked ? '(IVA incluido)' : '(+ IVA)';
-      totalEl.style.color = '#38bdf8';
       totalEl.textContent = `Total Costo Neto ${ivaTag}: ${formatMoney(total)}`;
     }
 
@@ -763,10 +762,7 @@
       if (razon || nro) lines.push(`*Cliente:* ${nro !== 'Sin asignar' ? '#' + nro + ' - ' : ''}${razon}${cuit ? ' (CUIT: ' + cuit + ')' : ''}`);
       if (dir) lines.push(`*Dirección:* ${dir}`);
       lines.push('-------------------------');
-
-      cartItems.forEach(it => {
-        lines.push(`• *${it.qty}x* ${it.codigo} - ${it.nombre}`);
-      });
+      cartItems.forEach(it => { lines.push(`• *${it.qty}x* ${it.codigo} - ${it.nombre}`); });
       lines.push('-------------------------');
       if (obs) lines.push(`*Obs:* ${obs}`);
       return lines.join('\n');
@@ -782,15 +778,13 @@
       navigator.clipboard.writeText(buildCartMessage());
       const m = document.getElementById('cartMsg'); m.style.color = '#4ade80'; m.textContent = '✅ Pedido copiado al portapapeles. Ya podés pegarlo donde quieras.';
     }
-        const PEDIDOS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwMlZlMKxEYb_hTqdvYNzhm1YkvrL1NrJfVThfo6BbJsEGeTWTnXfw5AIwgC4c-i5WD/exec";
+    const PEDIDOS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwMlZlMKxEYb_hTqdvYNzhm1YkvrL1NrJfVThfo6BbJsEGeTWTnXfw5AIwgC4c-i5WD/exec";
 
     async function sendCartDirectEmail() {
       if (!cartItems.length) return;
       const btn = document.getElementById('sendDirectBtn');
       const msgEl = document.getElementById('cartMsg');
-      btn.disabled = true;
-      btn.textContent = '⏳ Enviando pedido...';
-      msgEl.textContent = '';
+      btn.disabled = true; btn.textContent = '⏳ Enviando pedido...'; msgEl.textContent = '';
 
       const nro = document.getElementById('profNro').value || '';
       const razon = document.getElementById('profRazon').value || '';
@@ -809,26 +803,20 @@
 
       try {
         await fetch(PEDIDOS_WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'no-cors',
+          method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        msgEl.style.color = '#4ade80';
-        msgEl.textContent = '✅ ¡Pedido enviado! Ya lo recibimos por correo en Sin Fronteras.';
-        cartItems = [];
-        saveCartStorage();
+        msgEl.style.color = '#4ade80'; msgEl.textContent = '✅ ¡Pedido enviado! Ya lo recibimos por correo en Sin Fronteras.';
+        cartItems = []; saveCartStorage();
         setTimeout(() => { renderCartModal(); }, 1800);
       } catch (e) {
-        msgEl.style.color = '#f87171';
-        msgEl.textContent = '❌ Error al enviar. Probá con WhatsApp o Copiar Lista.';
+        msgEl.style.color = '#f87171'; msgEl.textContent = '❌ Error al enviar. Probá con WhatsApp o Copiar Lista.';
       } finally {
-        btn.disabled = false;
-        btn.textContent = '📩 Enviar Pedido Directo';
+        btn.disabled = false; btn.textContent = '📩 Enviar Pedido Directo (sin abrir pestañas)';
       }
     }
 
-    // Exportador a Excel (.xlsx) con aclaración de IVA
     function openExportModal() {
       document.getElementById('expFilteredCount').textContent = lastFilteredProducts.length.toLocaleString('es-AR');
       document.getElementById('expAllCount').textContent = allProducts.length.toLocaleString('es-AR');
@@ -878,6 +866,25 @@
       closeExportModal();
     }
 
+    let currentCatalogVersion = null;
+    async function fetchCatalogVersion() {
+      const { data } = await sb.from('config').select('ultima_actualizacion').eq('id', 1).maybeSingle();
+      return data ? data.ultima_actualizacion : null;
+    }
+    async function checkForCatalogUpdates() {
+      if (!currentUser || !currentCatalogVersion) return;
+      const latest = await fetchCatalogVersion();
+      if (latest && latest !== currentCatalogVersion) document.getElementById('updateBanner').classList.add('show');
+    }
+    async function reloadCatalogNow() {
+      document.getElementById('updateBanner').classList.remove('show');
+      currentCatalogVersion = await fetchCatalogVersion();
+      await loadDataFromSupabase();
+    }
+    setTimeout(async () => { if (currentUser) currentCatalogVersion = await fetchCatalogVersion(); }, 3000);
+    setInterval(checkForCatalogUpdates, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForCatalogUpdates(); });
+
     document.addEventListener('keydown', (e) => {
       const modal = document.getElementById('lightboxModal');
       if (modal.classList.contains('open')) {
@@ -896,32 +903,6 @@
       idx = (e.key === 'ArrowDown') ? (idx < rows.length - 1 ? idx + 1 : 0) : (idx > 0 ? idx - 1 : rows.length - 1);
       rows[idx].click(); rows[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
-
-        let currentCatalogVersion = null;
-
-    async function fetchCatalogVersion() {
-      const { data } = await sb.from('config').select('ultima_actualizacion').eq('id', 1).maybeSingle();
-      return data ? data.ultima_actualizacion : null;
-    }
-
-    async function checkForCatalogUpdates() {
-      if (!currentUser || !currentCatalogVersion) return;
-      const latest = await fetchCatalogVersion();
-      if (latest && latest !== currentCatalogVersion) {
-        document.getElementById('updateBanner').classList.add('show');
-      }
-    }
-
-    async function reloadCatalogNow() {
-      document.getElementById('updateBanner').classList.remove('show');
-      currentCatalogVersion = await fetchCatalogVersion();
-      await loadDataFromSupabase();
-    }
-
-    // Guarda la versión inicial al cargar y revisa cada 5 minutos o al volver a la pestaña
-    setTimeout(async () => { if (currentUser) currentCatalogVersion = await fetchCatalogVersion(); }, 3000);
-    setInterval(checkForCatalogUpdates, 5 * 60 * 1000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForCatalogUpdates(); });
 
     checkSession();
   </script>
