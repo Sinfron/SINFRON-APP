@@ -8,6 +8,7 @@
   <script>
     document.write('<scr' + 'ipt src="https://cdn.jsdelivr.' + 'net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
     document.write('<scr' + 'ipt src="https://cdn.sheetjs.' + 'com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="https://cdnjs.cloudflare.' + 'com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></scr' + 'ipt>');
   </script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -174,7 +175,7 @@
       </div>
     </div>
   </div>
-
+  
   <div class="profile-modal" id="cartModal" onclick="if(event.target.id==='cartModal') closeCartModal()">
     <div class="profile-card" style="max-width: 540px;">
       <button onclick="closeCartModal()" style="position:absolute; top:14px; right:16px; background:none; border:none; color:#94a3b8; font-size:1.2rem; cursor:pointer;">&#10006;</button>
@@ -184,11 +185,17 @@
       <div class="prof-field"><label>Observaciones (Transporte / Retira / Aclaraciones)</label><input type="text" id="cartObsInput"></div>
       <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
         <button class="action-btn" id="sendDirectBtn" style="width:100%; padding:10px; font-size:1rem; margin-bottom:4px;" onclick="sendCartDirectEmail()">📩 Enviar Pedido Directo (sin abrir pestañas)</button>
-        <button class="action-btn" style="flex:1; background:#22c55e;" onclick="sendCartWhatsApp()">📲 Enviar por WhatsApp</button>
-        <button class="action-btn" style="background:#38bdf8;" onclick="copyCartText()">📋 Copiar Lista</button>
+        <button class="action-btn" style="flex:1; background:#22c55e;" onclick="sendCartWhatsApp()">📲 WhatsApp</button>
+        <button class="action-btn" style="background:#38bdf8;" onclick="copyCartText()">📋 Copiar</button>
+        <button class="action-btn" style="background:#f87171; color:#fff;" onclick="downloadCurrentCartPDF()">📄 PDF</button>
         <button class="logout-btn" onclick="clearCart()">Vaciar</button>
       </div>
       <div class="prof-msg" id="cartMsg"></div>
+      <div id="pdfSuccessBox" style="display:none; background:#0f172a; border:1px solid #22c55e; border-radius:6px; padding:14px; margin-top:12px; text-align:center;">
+        <div id="pdfSuccessTitle" style="color:#4ade80; font-weight:bold; margin-bottom:6px;">✅ ¡Pedido enviado a Sin Fronteras!</div>
+        <p style="font-size:0.84rem; color:#cbd5e1; margin:0 0 12px;">El carrito ya se vació. Descargá tu comprobante en PDF para controlar cuando recibas la mercadería:</p>
+        <button class="action-btn" style="background:#ef4444; color:#fff; width:100%; padding:9px;" onclick="downloadLastOrderPDF()">📄 Descargar Comprobante en PDF</button>
+      </div>
     </div>
   </div>
 
@@ -749,6 +756,7 @@
 
     async function openCartModal() {
       document.getElementById('cartMsg').textContent = '';
+      document.getElementById('pdfSuccessBox').style.display = 'none';
       document.getElementById('cartModal').classList.add('open');
       if (currentUser) {
         const { data } = await sb.from('perfiles').select('carrito').eq('user_id', currentUser.id).maybeSingle();
@@ -819,25 +827,64 @@
     }
     const PEDIDOS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwMlZlMKxEYb_hTqdvYNzhm1YkvrL1NrJfVThfo6BbJsEGeTWTnXfw5AIwgC4c-i5WD/exec";
 
+    let lastSubmittedOrder = null;
+
+    function generateOrderCode() {
+      const rawNro = (document.getElementById('profNro').value || '').replace(/\D/g, '');
+      const nnn = rawNro ? rawNro.padStart(3, '0') : '000';
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const aa = String(now.getFullYear()).slice(-2);
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return `${nnn}-${dd}${mm}${aa}-${hh}${min}${ss}`;
+    }
+
+    function buildOrderSnapshot(orderCode) {
+      const nro = document.getElementById('profNro').value || '';
+      const razon = document.getElementById('profRazon').value || '';
+      const cuit = document.getElementById('profCuit').value || '';
+      const dir = document.getElementById('profDir').value.trim();
+      const obs = document.getElementById('cartObsInput').value.trim();
+      const dto = parseFloat(document.getElementById('dtoInput').value) || 0;
+      const conIva = document.getElementById('includeIva').checked;
+      const clienteStr = `${nro !== 'Sin asignar' ? '#' + nro + ' - ' : ''}${razon}${cuit ? ' (CUIT: ' + cuit + ')' : ''}`;
+
+      return {
+        codigoPedido: orderCode,
+        fecha: new Date().toLocaleString('es-AR'),
+        cliente: clienteStr,
+        direccion: dir,
+        obs: obs,
+        dto: dto,
+        conIva: conIva,
+        items: cartItems.map(it => {
+          const costoUnit = getEffectivePrice(it.precioNum) * (1 - dto / 100);
+          return { codigo: it.codigo, nombre: it.nombre, qty: it.qty, costoUnit, sub: costoUnit * it.qty };
+        })
+      };
+    }
+
     async function sendCartDirectEmail() {
       if (!cartItems.length) return;
       const btn = document.getElementById('sendDirectBtn');
       const msgEl = document.getElementById('cartMsg');
       btn.disabled = true; btn.textContent = '⏳ Enviando pedido...'; msgEl.textContent = '';
 
-      const nro = document.getElementById('profNro').value || '';
-      const razon = document.getElementById('profRazon').value || '';
-      const cuit = document.getElementById('profCuit').value || '';
-      const clienteStr = `${nro !== 'Sin asignar' ? '#' + nro + ' - ' : ''}${razon}${cuit ? ' (CUIT: ' + cuit + ')' : ''}`;
+      const orderCode = generateOrderCode();
+      const snapshot = buildOrderSnapshot(orderCode);
       const detalleLines = cartItems.map(it => `• ${it.qty}x ${it.codigo} - ${it.nombre}`).join('\n');
 
       const payload = {
-        cliente: clienteStr,
-        direccion: document.getElementById('profDir').value.trim(),
+        nro_pedido: orderCode,
+        cliente: snapshot.cliente,
+        direccion: snapshot.direccion,
         telefono: document.getElementById('profTel').value.trim(),
         email: document.getElementById('profEmail').value.trim(),
         detalle: detalleLines,
-        obs: document.getElementById('cartObsInput').value.trim()
+        obs: snapshot.obs
       };
 
       try {
@@ -846,14 +893,82 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        msgEl.style.color = '#4ade80'; msgEl.textContent = '✅ ¡Pedido enviado! Ya lo recibimos por correo en Sin Fronteras.';
-        cartItems = []; saveCartStorage();
-        setTimeout(() => { renderCartModal(); }, 1800);
+        lastSubmittedOrder = snapshot;
+        cartItems = [];
+        await saveCartStorage();
+        renderCartModal();
+        document.getElementById('pdfSuccessTitle').textContent = `✅ ¡Pedido #${orderCode} enviado a Sin Fronteras!`;
+        document.getElementById('pdfSuccessBox').style.display = 'block';
       } catch (e) {
-        msgEl.style.color = '#f87171'; msgEl.textContent = '❌ Error al enviar. Probá con WhatsApp o Copiar Lista.';
+        msgEl.style.color = '#f87171';
+        msgEl.textContent = '❌ Error al enviar. Probá con WhatsApp o Copiar Lista.';
       } finally {
         btn.disabled = false; btn.textContent = '📩 Enviar Pedido Directo (sin abrir pestañas)';
       }
+    }
+
+    function downloadCurrentCartPDF() {
+      if (!cartItems.length) return;
+      generateOrderPDF(buildOrderSnapshot(generateOrderCode() + '-BORRADOR'));
+    }
+
+    function downloadLastOrderPDF() {
+      if (!lastSubmittedOrder) return;
+      generateOrderPDF(lastSubmittedOrder);
+    }
+
+    function generateOrderPDF(ord) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(15); doc.setFont(undefined, 'bold');
+      doc.text('COMPROBANTE DE PEDIDO - SINFRON WEB', 14, 18);
+
+      doc.setFontSize(11);
+      doc.text(`N° de Pedido: #${ord.codigoPedido}`, 14, 26);
+
+      doc.setFontSize(10); doc.setFont(undefined, 'normal');
+      doc.text(`Fecha y Hora: ${ord.fecha}`, 14, 33);
+      doc.text(`Cliente: ${ord.cliente}`, 14, 39);
+      if (ord.direccion) doc.text(`Dirección: ${ord.direccion}`, 14, 45);
+
+      let y = ord.direccion ? 55 : 49;
+      doc.setFont(undefined, 'bold');
+      doc.text('Check', 14, y);
+      doc.text('Cant.', 28, y);
+      doc.text('Código', 42, y);
+      doc.text('Descripción', 72, y);
+      doc.text('Subtotal Neto', 196, y, { align: 'right' });
+      doc.line(14, y + 2, 196, y + 2);
+      y += 8;
+
+      doc.setFont(undefined, 'normal');
+      let total = 0;
+      ord.items.forEach(it => {
+        if (y > 270) { doc.addPage(); y = 20; }
+        total += it.sub;
+        const descCorta = it.nombre.length > 46 ? it.nombre.substring(0, 46) + '...' : it.nombre;
+        doc.rect(15, y - 3.5, 4, 4); // Casillero vacío para tildar al recibir mercadería
+        doc.text(`${it.qty}x`, 28, y);
+        doc.text(it.codigo, 42, y);
+        doc.text(descCorta, 72, y);
+        doc.text(formatMoney(it.sub), 196, y, { align: 'right' });
+        y += 7.5;
+      });
+
+      doc.line(14, y, 196, y);
+      y += 7;
+      doc.setFont(undefined, 'bold');
+      const ivaTag = ord.conIva ? '(IVA incluido)' : '(+ IVA)';
+      doc.text(`TOTAL ESTIMADO COSTO NETO ${ivaTag}: ${formatMoney(total)}`, 196, y, { align: 'right' });
+
+      if (ord.obs) {
+        y += 9;
+        doc.setFont(undefined, 'normal');
+        doc.text(`Observaciones: ${ord.obs}`, 14, y);
+      }
+
+      doc.save(`Pedido_Sinfron_${ord.codigoPedido}.pdf`);
     }
 
     function openExportModal() {
